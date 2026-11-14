@@ -1,0 +1,199 @@
+{
+  "4MA1": {
+    "provider": "PMT",
+    "topics": [
+      {
+        "title": "Number",
+        "url": "https://www.physicsandmathstutor.com/maths-revision/gcse-number/questions-edexcel-igcse/"
+      },
+      {
+        "title": "Algebra",
+        "url": "https://www.physicsandmathstutor.com/maths-revision/gcse-algebra/questions-edexcel-igcse/"
+      },
+      {
+        "title": "Ratio, proportion and rates of change",
+        "url": "https://www.physicsandmathstutor.com/maths-revision/gcse-ratio-proportion-and-rates-of-change/questions-edexcel-igcse/"
+      },
+      {
+        "title": "Geometry and measures",
+        "url": "https://www.physicsandmathstutor.com/maths-revision/gcse-geometry-and-measures/questions-edexcel-igcse/"
+      },
+      {
+        "title": "Probability",
+        "url": "https://www.physicsandmathstutor.com/maths-revision/gcse-probability/questions-edexcel-igcse/"
+      },
+      {
+        "title": "Statistics",
+        "url": "https://www.physicsandmathstutor.com/maths-revision/gcse-statistics/questions-edexcel-igcse/"
+      }
+    ],
+    "papers": [
+      {
+        "title": "Paper 1 (choose Higher)",
+        "url": "https://www.physicsandmathstutor.com/past-papers/gcse-maths/edexcel-igcse-a-paper-1/"
+      },
+      {
+        "title": "Paper 2 (choose Higher)",
+        "url": "https://www.physicsandmathstutor.com/past-papers/gcse-maths/edexcel-igcse-a-paper-2/"
+      }
+    ]
+  },
+  "4BI1": {
+    "provider": "PMT",
+    "topics": [
+      {
+        "title": "Nature and variety of living organisms",
+        "url": "https://www.physicsandmathstutor.com/biology-revision/igcse-edexcel/nature-and-variety-of-living-organisms/"
+      },
+      {
+        "title": "Structures and functions in living organisms",
+        "url": "https://www.physicsandmathstutor.com/biology-revision/igcse-edexcel/structures-and-functions-in-living-organisms/"
+      },
+      {
+        "title": "Reproduction and inheritance",
+        "url": "https://www.physicsandmathstutor.com/biology-revision/igcse-edexcel/reproduction-and-inheritance/"
+      },
+      {
+        "title": "Ecology and the environment",
+        "url": "https://www.physicsandmathstutor.com/biology-revision/igcse-edexcel/ecology-and-environment/"
+      },
+      {
+        "title": "Use of biological resources",
+        "url": "https://www.physicsandmathstutor.com/biology-revision/igcse-edexcel/use-of-biological-resources/"
+      },
+      {
+        "title": "Practical skills",
+        "url": "https://www.physicsandmathstutor.com/biology-revision/igcse-edexcel/practical-skills/"
+      }
+    ],
+    "papers": [
+      {
+        "title": "Paper 1",
+        "url": "https://www.physicsandmathstutor.com/past-papers/gcse-biology/edexcel-igcse-paper-1/"
+      },
+      {
+        "title": "Paper 2",
+        "url": "https://www.physicsandmathstutor.com/past-papers/gcse-biology/edexcel-igcse-paper-2/"
+      }
+    ]
+  },
+  "4CH1": {
+    "provider": "PMT",
+    "topics": [
+      {
+        "title": "Principles of chemistry",
+        "url": "https://www.physicsandmathstutor.com/chemistry-revision/igcse-edexcel/principles-of-chemistry/"
+      },
+      {
+        "title": "Inorganic chemistry",
+        "url": "https://www.physicsandmathstutor.com/chemistry-revision/igcse-edexcel/inorganic-chemistry/"
+      },
+      {
+        "title": "Physical chemistry",
+        "url": "https://www.physicsandmathstutor.com/chemistry-revision/igcse-edexcel/physical-chemistry/"
+      },
+      {
+        "title": "Organic chemistry",
+        "url": "https://www.physicsandmathstutor.com/chemistry-revision/igcse-edexcel/organic-chemistry/"
+      },
+      {
+        "title": "Practical skills",
+        "url": "https://www.physicsandmathstutor.com/chemistry-revision/igcse-edexcel/practical-skills"
+      }
+    ],
+    "papers": [
+      {
+        "title": "Paper 1",
+        "url": "https://www.physicsandmathstutor.com/past-papers/gcse-chemistry/edexcel-igcse-paper-1/"
+      },
+      {
+        "title": "Paper 2",
+        "url": "https://www.physicsandmathstutor.com/past-papers/gcse-chemistry/edexcel-igcse-paper-2/"
+      }
+    ]
+  },
+  "4PH1": {
+    "provider": "PMT",
+    "topics": [
+      {
+        "title": "Forces and motion",
+        "url": "https://www.physicsandmathstutor.com/physics-revision/igcse-edexcel/forces-and-motion/"
+      },
+      {
+        "title": "Electricity",
+        "url": "https://www.physicsandmathstutor.com/physics-revision/igcse-edexcel/electricity/"
+      },
+      {
+        "title": "Waves",
+        "url": "https://www.physicsandmathstutor.com/physics-revision/igcse-edexcel/waves/"
+      },
+      {
+        "title": "Energy resources and transfers",
+        "url": "https://www.physicsandmathstutor.com/physics-revision/igcse-edexcel/energy-resources-and-transfers/"
+      },
+      {
+        "title": "Solids, liquids and gases",
+        "url": "https://www.physicsandmathstutor.com/physics-revision/igcse-edexcel/solids-liquids-gases/"
+      },
+      {
+        "title": "Magnetism and electromagnetism",
+        "url": "https://www.physicsandmathstutor.com/physics-revision/igcse-edexcel/magnetism-and-electromagnetism/"
+      },
+      {
+        "title": "Radioactivity and particles",
+        "url": "https://www.physicsandmathstutor.com/physics-revision/igcse-edexcel/radioactivity-and-particles/"
+      },
+      {
+        "title": "Astrophysics",
+        "url": "https://www.physicsandmathstutor.com/physics-revision/igcse-edexcel/astrophysics/"
+      },
+      {
+        "title": "Practical skills",
+        "url": "https://www.physicsandmathstutor.com/physics-revision/igcse-edexcel/practical-skills"
+      }
+    ],
+    "papers": [
+      {
+        "title": "Paper 1",
+        "url": "https://www.physicsandmathstutor.com/past-papers/gcse-physics/edexcel-igcse-paper-1/"
+      },
+      {
+        "title": "Paper 2",
+        "url": "https://www.physicsandmathstutor.com/past-papers/gcse-physics/edexcel-igcse-paper-2/"
+      }
+    ]
+  },
+  "J277": {
+    "provider": "PMT",
+    "topics": [
+      {
+        "title": "Computer systems",
+        "url": "https://www.physicsandmathstutor.com/computer-science-revision/gcse-ocr/computer-systems/"
+      },
+      {
+        "title": "Computational thinking, algorithms and programming",
+        "url": "https://www.physicsandmathstutor.com/computer-science-revision/gcse-ocr/computational-thinking-algorithms-and-programming/"
+      }
+    ],
+    "papers": [
+      {
+        "title": "Paper 1",
+        "url": "https://www.physicsandmathstutor.com/past-papers/gcse-computer-science/ocr-paper-1/"
+      },
+      {
+        "title": "Paper 2",
+        "url": "https://www.physicsandmathstutor.com/past-papers/gcse-computer-science/ocr-paper-2/"
+      }
+    ]
+  },
+  "0445": {
+    "provider": "Cambridge International",
+    "topics": [],
+    "papers": [
+      {
+        "title": "0445 past papers, mark schemes and specimens",
+        "url": "https://www.cambridgeinternational.org/programmes-and-qualifications/cambridge-igcse-design-and-technology-0445/past-papers/"
+      }
+    ]
+  }
+}

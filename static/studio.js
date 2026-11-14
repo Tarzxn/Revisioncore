@@ -5,7 +5,8 @@ const Studio = (() => {
   const uid = () => crypto.randomUUID();
   const dateISO = (d=new Date()) => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
   let topics=[], courseTopics=[], practiceTopics=[], libraryIds=new Set(), referenceMode=false, allTopics=[], courses=[], diagrams={}, aiEnabled=false, workspace={}, loaded=false, subject='All subjects', search='', selected=null, exam=null, timer=null, loadGeneration=0;
-  const defaults=()=>({notes:[],sessions:[],exams:[],attempts:[],bookmarks:[],completed:[],selected_courses:[],courses_configured:false,folders:[],set_folders:[]});
+  let paperSources={};
+  const defaults=()=>({notes:[],sessions:[],exams:[],attempts:[],bookmarks:[],completed:[],selected_courses:[],courses_configured:false,folders:[],set_folders:[],personal_quizzes:[]});
   let saving=Promise.resolve();
   function icon(name){const paths={home:'<path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1Z"/>',timetable:'<rect x="4" y="5" width="16" height="16" rx="3"/><path d="M8 3v4m8-4v4M4 11h16m-12 4h1m3 0h1m3 0h1m-9 3h1m3 0h1"/>',tasks:'<rect x="5" y="3" width="14" height="18" rx="3"/><path d="m8 10 2 2 5-5M8 16h8"/>',revision:'<path d="m12 3 8 5-8 5-8-5Z"/><path d="m4 12 8 5 8-5m-16 5 8 5 8-5"/>',flashcards:'<rect x="7" y="7" width="14" height="14" rx="3"/><path d="M17 7V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h2m4-5h6m-6 4h4"/>',notes:'<path d="M12 5c-3-2-6-2-9-1v15c3-1 6-1 9 1 3-2 6-2 9-1V4c-3-1-6-1-9 1Zm0 0v15"/>',exam:'<path d="M13 4H5a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h13a2 2 0 0 0 2-2v-8M16 3l5 5m-11 7 1-5 8-8 5 5-8 8Z"/>',planner:'<circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/>',insights:'<path d="M4 3v17h17M7 14l4-5 4 3 5-7m-5 0h5v5"/>',assistant:'<path d="m12 3 2.5 6.5L21 12l-6.5 2.5L12 21l-2.5-6.5L3 12l6.5-2.5ZM20 2v4m-2-2h4"/>',settings:'<path d="m9 3 1 3h4l1-3 3 2-1 3 2 3 3 1-1 4h-3l-2 3v3h-5l-1-3-3-1-3 1-2-4 2-2V9L2 7l3-3 3 1Z"/><circle cx="12" cy="12" r="3"/>',science:'<path d="M9 3h6m-5 0v7L4 20a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1l-6-10V3M7 16h10m-8-3h1m3 5h1"/>',math:'<rect x="4" y="3" width="16" height="18" rx="3"/><path d="M7 7h10m-9 5h1m6 0h1m-8 4h1m6 0h1"/>'};return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths[name]||paths.notes}</svg>`;}
   function toast(message){$('#toast').textContent=message;$('#toast').classList.add('show');clearTimeout(window._toast);window._toast=setTimeout(()=>$('#toast').classList.remove('show'),3500);}
@@ -26,9 +27,9 @@ const Studio = (() => {
   async function load(){
     const generation=++loadGeneration;
     try{
-      const [catalog,result,artwork]=await Promise.all([fetch('/static/curriculum.json').then(r=>{if(!r.ok)throw new Error('Lesson library unavailable.');return r.json();}),api('/api/study/workspace'),fetch('/static/diagrams.json').then(r=>{if(!r.ok)throw new Error('Teaching diagrams unavailable.');return r.json();})]);
+      const [catalog,result,artwork,sources]=await Promise.all([fetch('/static/curriculum.json').then(r=>{if(!r.ok)throw new Error('Lesson library unavailable.');return r.json();}),api('/api/study/workspace'),fetch('/static/diagrams.json').then(r=>{if(!r.ok)throw new Error('Teaching diagrams unavailable.');return r.json();}),fetch('/static/paper-links.json').then(r=>r.ok?r.json():{}).catch(()=>({}))]);
       if(generation!==loadGeneration)return;
-      allTopics=catalog.topics;libraryIds=new Set(catalog.note_library_ids||catalog.topics.map(t=>t.id));courses=catalog.courses;diagrams=artwork;workspace={...defaults(),...result.workspace};applyCourses();loaded=true;renderAll();api('/api/study/config').then(c=>{aiEnabled=c.ai_marking;}).catch(()=>{});if(!workspace.courses_configured)coursePicker();
+      allTopics=catalog.topics;libraryIds=new Set(catalog.note_library_ids||catalog.topics.map(t=>t.id));courses=catalog.courses;diagrams=artwork;paperSources=sources;workspace={...defaults(),...result.workspace};applyCourses();loaded=true;renderAll();api('/api/study/config').then(c=>{aiEnabled=c.ai_marking;}).catch(()=>{});if(!workspace.courses_configured)coursePicker();
     }catch(error){loaded=false;for(const id of ['notes','exam','planner','insights'])$(`#view-${id}`).innerHTML=`<div class="panel"><h2>Your study workspace could not load</h2><p>${esc(error.message)}</p><button class="primary-button" data-reload>Try again</button></div>`;document.querySelectorAll('[data-reload]').forEach(b=>b.onclick=load);}
   }
   function heading(kicker,title,description,actions=''){return `<div class="section-title"><div><span class="eyebrow">${kicker}</span><h1>${title}</h1><p>${description}</p></div><div class="section-actions">${actions}</div></div>`;}
@@ -77,7 +78,9 @@ const Studio = (() => {
   function comparisonTable(table){return table?`<div class="comparison-scroll"><table class="revision-comparison"><thead><tr>${table.headers.map(h=>`<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${table.rows.map(row=>`<tr>${row.map(cell=>`<td>${esc(cell)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`:'';}
   function renderNotes(){
     const el=$('#view-notes');
-    el.innerHTML=heading('RevisionCore / Your course library','Revision notes','Learn the ideas, follow the reasoning, then test your recall.','<button class="small-button" id="courseOverview">Course overview</button><button class="small-button" id="chooseCourses">My courses</button><button class="small-button" id="importNote">Import notes</button><button class="primary-button" id="newNote">＋ Personal note</button>')+`<div id="courseMap" class="course-map panel" hidden></div><div class="library-toolbar"><label class="search-field"><span>⌕</span><input id="noteSearch" type="search" placeholder="Search topics, key terms or practicals" value="${esc(search)}"></label><select id="noteSubject" aria-label="Filter notes by subject">${options()}</select><button class="small-button" id="referenceLessons">${referenceMode?"Topic guides":"More detailed lessons"}</button><button class="small-button" id="bookmarkedOnly">☆ Saved topics</button></div><div class="library-caption">${topics.length} ${referenceMode?"additional lessons":"topic guides"} · ${referenceMode?"Extra explanation and existing practice":"Organised for your exam board"}</div><div class="note-layout"><nav id="topicList" class="topic-list" aria-label="Course topics"></nav><article id="noteReader" class="note-reader panel"></article></div><div class="panel own-notes"><div class="panel-head"><div><span class="eyebrow">Your understanding, in your words</span><h3>Personal notebook</h3></div><span>${workspace.notes.length} notes</span></div><div id="ownNotes" class="note-grid"></div></div>`;
+    el.innerHTML=heading('RevisionCore / Your course library','Revision notes','Learn the ideas, follow the reasoning, then test your recall.','<button class="small-button" id="courseOverview">Course overview</button><button class="small-button" id="openChecklist">Exam-board checklist</button><button class="small-button" id="openDraftNotes">Notes to practice</button><button class="small-button" id="chooseCourses">My courses</button><button class="small-button" id="importNote">Import notes</button><button class="primary-button" id="newNote">＋ Personal note</button>')+`<div id="courseMap" class="course-map panel" hidden></div><div class="library-toolbar"><label class="search-field"><span>⌕</span><input id="noteSearch" type="search" placeholder="Search topics, key terms or practicals" value="${esc(search)}"></label><select id="noteSubject" aria-label="Filter notes by subject">${options()}</select><button class="small-button" id="referenceLessons">${referenceMode?"Topic guides":"More detailed lessons"}</button><button class="small-button" id="bookmarkedOnly">☆ Saved topics</button></div><div class="library-caption">${topics.length} ${referenceMode?"additional lessons":"topic guides"} · ${referenceMode?"Extra explanation and existing practice":"Organised for your exam board"}</div><div class="note-layout"><nav id="topicList" class="topic-list" aria-label="Course topics"></nav><article id="noteReader" class="note-reader panel"></article></div><div class="panel own-notes"><div class="panel-head"><div><span class="eyebrow">Your understanding, in your words</span><h3>Personal notebook</h3></div><span>${workspace.notes.length} notes</span></div><div id="ownNotes" class="note-grid"></div></div>`;
+    $('#openChecklist').onclick=courseChecklist;
+    $('#openDraftNotes').onclick=draftFromNotes;
     let onlySaved=false,readingTab='learn';
     const filtered=()=>matching(onlySaved?courseTopics:topics).filter(t=>!onlySaved||workspace.bookmarks.includes(t.id));
     function list(){const caption=$('.library-caption');if(caption)caption.textContent=`${filtered().length} ${onlySaved?'saved topics':referenceMode?'additional lessons':'topic guides'}${subject==='All subjects'?'':' · '+subject} · Organised for your exam board`;const groups=new Map();for(const t of filtered()){const key=t.subject+' / '+t.chapter;if(!groups.has(key))groups.set(key,[]);groups.get(key).push(t);}$('#topicList').innerHTML=[...groups].map(([name,items])=>`<details class="topic-group" open><summary>${esc(name)} <b>${items.filter(t=>workspace.completed.includes(t.id)).length}/${items.length}</b></summary>${items.map(t=>`<button class="topic-button ${selected===t.id?'selected':''}" data-topic="${t.id}" ${selected===t.id?'aria-current="page"':''}><strong>${esc(t.title)}</strong><small>${t.code} · ${t.sections.length} sections · ${t.minutes} min ${workspace.completed.includes(t.id)?'· ✓ Read':''} ${workspace.bookmarks.includes(t.id)?'· ★':''}</small></button><details class="topic-section-list"><summary>In this topic</summary>${t.sections.map((part,i)=>`<button data-open-section="${t.id}" data-part="${i}">${esc(part.heading)}</button>`).join('')}</details>`).join('')}</details>`).join('')||'<div class="empty">No matching lessons. Change the search or choose your courses.</div>';$('#topicList').querySelectorAll('[data-topic]').forEach(b=>b.onclick=()=>{selected=b.dataset.topic;readingTab='learn';list();reader();});$('#topicList').querySelectorAll('[data-open-section]').forEach(b=>b.onclick=()=>{selected=b.dataset.openSection;readingTab='learn';const part=b.dataset.part;reader();list();$('#readerPart'+part)?.scrollIntoView({behavior:'smooth',block:'start'});});}
@@ -100,13 +103,13 @@ const Studio = (() => {
       </div>
       <div id="panelWorked" role="tabpanel" aria-labelledby="tabWorked" ${readingTab!=='worked'?'hidden':''}>${!examples.length?'<p class="recall-intro">Open a linked detailed lesson below for worked reasoning and examples.</p>':''}${examples.map((ex,i)=>`<section class="worked-example"><span class="eyebrow">Worked example ${i+1}</span><h3>${esc(ex.question)}</h3><details class="worked-solution"><summary>Show the reasoning</summary><ol>${ex.steps.map(step=>`<li>${esc(step)}</li>`).join('')}</ol></details>${t.questions[i]?`<button class="text-button" data-example-practice="${i}">Try this in practice mode →</button>`:''}</section>`).join('')}</div>
       <div id="panelRecall" role="tabpanel" aria-labelledby="tabRecall" ${readingTab!=='recall'?'hidden':''}>${!t.questions.length?'<p class="recall-intro">Use the linked chapter practice for existing questions, or ask Rian to check your understanding of these notes.</p>':'<p class="recall-intro">Close the explanation. Answer from memory, then compare your reasoning. Practice mode saves your results and offers Rian AI marking.</p>'}${t.questions.map((q,i)=>`<section class="recall-question"><div><span class="question-number">${String(i+1).padStart(2,'0')}</span><span class="badge">${q.marks} ${q.marks===1?'mark':'marks'} · ${esc(q.difficulty)}</span></div>${q.purpose?`<span class="question-purpose">${esc(q.purpose)}</span>`:''}<h3>${esc(q.prompt)}</h3><details><summary>Reveal answer and marking points</summary><ol>${q.mark_scheme.map(p=>`<li>${esc(p.text)} <span>${p.marks} mark</span></li>`).join('')}</ol></details><button class="text-button" data-single-practice="${i}">Answer in practice mode →</button></section>`).join('')}</div>
-      <div class="reader-actions"><button class="primary-button" id="markRead">${workspace.completed.includes(t.id)?'✓ Read':'Mark as read'}</button><button class="small-button" id="practiceTopic" ${practiceSource.questions.length?'':'disabled'}>${t.questions.length?'Practise this topic':'Practise linked chapter'}</button>${independent.length?'<button class="small-button" id="independentTopic">Independent practice</button>':''}<button class="small-button" id="topicCards" ${practiceSource.cards.length?'':'disabled'}>${t.cards.length?'Study flashcards':'Chapter flashcards'}</button></div><div class="note-download-row"><a class="small-button" href="/api/study/notes/${t.id}.pdf">↓ Notes PDF</a><a class="text-button" href="/api/study/courses/${t.course_id}.pdf?option=${encodeURIComponent(pick?.option||'')}">Subject PDF</a><button class="text-button" id="explainTopic">✦ Explain with Rian</button></div>${further.length?`<section class="related-lessons further-reading"><span class="eyebrow">More explanation</span><h3>Detailed lessons & worked reasoning</h3><div>${further.map(x=>`<button data-related-topic="${esc(x.id)}"><strong>${esc(x.title)}</strong><small>${x.sections.length} explanations · ${x.worked_examples.length} worked examples →</small></button>`).join('')}</div></section>`:''}${related.length?`<section class="related-lessons"><span class="eyebrow">Build on this</span><h3>Connected lessons</h3><div>${related.map(x=>`<button data-related-topic="${esc(x.id)}"><span>${esc(x.chapter)}</span><strong>${esc(x.title)}</strong><small>${x.minutes} min${x.worked_examples?.length?' · '+x.worked_examples.length+' worked examples':''} →</small></button>`).join('')}</div></section>`:''}<div class="topic-pagination"><button class="text-button" id="previousTopic" ${index<=0?'disabled':''}>← Previous lesson</button><span>${index+1} / ${pool.length}</span><button class="text-button" id="nextTopic" ${index>=pool.length-1?'disabled':''}>Next lesson →</button></div><p class="reader-reference"><a href="${esc(t.source)}" target="_blank" rel="noopener">Official ${t.code} specification ↗</a> · Original RevisionCore edition. Independent subject-teacher review and a full statement-by-statement coverage audit remain pending.</p>`;
+      <div class="reader-actions"><button class="primary-button" id="markRead">${workspace.completed.includes(t.id)?'✓ Read':'Mark as read'}</button><button class="small-button" id="practiceTopic" ${practiceSource.questions.length?'':'disabled'}>${t.questions.length?'Practise this topic':'Practise linked chapter'}</button>${independent.length?'<button class="small-button" id="independentTopic">Independent practice</button>':''}<button class="small-button" id="topicCards" ${practiceSource.cards.length?'':'disabled'}>${t.cards.length?'Study flashcards':'Chapter flashcards'}</button></div><div class="note-download-row"><a class="small-button" href="/api/study/notes/${t.id}.pdf">↓ Notes PDF</a><a class="text-button" href="/api/study/courses/${t.course_id}.pdf?option=${encodeURIComponent(pick?.option||'')}">Subject PDF</a><button class="text-button" id="guidePastPapers">Past papers</button><button class="text-button" id="explainTopic">✦ Explain with Rian</button></div>${further.length?`<section class="related-lessons further-reading"><span class="eyebrow">More explanation</span><h3>Detailed lessons & worked reasoning</h3><div>${further.map(x=>`<button data-related-topic="${esc(x.id)}"><strong>${esc(x.title)}</strong><small>${x.sections.length} explanations · ${x.worked_examples.length} worked examples →</small></button>`).join('')}</div></section>`:''}${related.length?`<section class="related-lessons"><span class="eyebrow">Build on this</span><h3>Connected lessons</h3><div>${related.map(x=>`<button data-related-topic="${esc(x.id)}"><span>${esc(x.chapter)}</span><strong>${esc(x.title)}</strong><small>${x.minutes} min${x.worked_examples?.length?' · '+x.worked_examples.length+' worked examples':''} →</small></button>`).join('')}</div></section>`:''}<div class="topic-pagination"><button class="text-button" id="previousTopic" ${index<=0?'disabled':''}>← Previous lesson</button><span>${index+1} / ${pool.length}</span><button class="text-button" id="nextTopic" ${index>=pool.length-1?'disabled':''}>Next lesson →</button></div><p class="reader-reference"><a href="${esc(t.source)}" target="_blank" rel="noopener">Official ${t.code} specification ↗</a> · Original RevisionCore edition. Independent subject-teacher review and a full statement-by-statement coverage audit remain pending.</p>`;
       document.querySelectorAll('[data-reader-tab]').forEach(b=>{b.tabIndex=b.dataset.readerTab===readingTab?0:-1;b.onclick=()=>{readingTab=b.dataset.readerTab;reader();$(`[data-reader-tab="${readingTab}"]`).focus();};b.onkeydown=e=>{const tabs=['learn','worked','recall'],i=tabs.indexOf(readingTab);let next;if(e.key==='ArrowRight')next=(i+1)%3;if(e.key==='ArrowLeft')next=(i+2)%3;if(e.key==='Home')next=0;if(e.key==='End')next=2;if(next===undefined)return;e.preventDefault();readingTab=tabs[next];reader();$(`[data-reader-tab="${readingTab}"]`).focus();};});
       document.querySelectorAll('[data-expand-diagram]').forEach(b=>b.onclick=()=>{const key=b.dataset.expandDiagram;modal(`<div class="diagram-modal"><span class="eyebrow">Teaching diagram</span><h2>${esc(diagrams[key].title)}</h2><div class="diagram-pan">${sceneSVG(key)}</div><p>${esc(diagrams[key].caption)}</p><small>On a narrow screen, scroll within the diagram to read the labels at full size.</small></div>`);});
       $('#bookmarkTopic').onclick=async()=>{const i=workspace.bookmarks.indexOf(t.id);i<0?workspace.bookmarks.push(t.id):workspace.bookmarks.splice(i,1);await persist();reader();list();};
       $('#markRead').onclick=async()=>{const i=workspace.completed.indexOf(t.id);i<0?workspace.completed.push(t.id):workspace.completed.splice(i,1);await persist();reader();list();renderInsights();};
       const practice=questions=>{Hub.go('exam');startExam(questions,0);};$('#practiceTopic').onclick=()=>practice(practiceSource.questions);if($('#independentTopic'))$('#independentTopic').onclick=()=>practice(independent);document.querySelectorAll('[data-related-topic]').forEach(b=>b.onclick=()=>{selected=b.dataset.relatedTopic;readingTab='learn';reader();list();$('#noteReader').scrollIntoView({behavior:'smooth',block:'start'});});document.querySelectorAll('[data-single-practice]').forEach(b=>b.onclick=()=>practice([t.questions[Number(b.dataset.singlePractice)]]));document.querySelectorAll('[data-example-practice]').forEach(b=>b.onclick=()=>practice([t.questions[Number(b.dataset.examplePractice)]]));
-      $('#topicCards').onclick=()=>cardsFromTopic(practiceSource);$('#explainTopic').onclick=()=>askTutor(`I study ${t.board} ${t.qualification} ${t.code}, exam ${pick?.year||2027}. Help me understand ${t.title}. Use this context: ${t.sections.map(s=>s.body).join(' ').slice(0,5000)}. Explain the reasoning, then ask one retrieval question. Do not fabricate assessed-project evidence.`);
+      $('#topicCards').onclick=()=>cardsFromTopic(practiceSource);$('#guidePastPapers').onclick=()=>paperLibrary(t.course_id);$('#explainTopic').onclick=()=>askTutor(`I study ${t.board} ${t.qualification} ${t.code}, exam ${pick?.year||2027}. Help me understand ${t.title}. Use this context: ${t.sections.map(s=>s.body).join(' ').slice(0,5000)}. Explain the reasoning, then ask one retrieval question. Do not fabricate assessed-project evidence.`);
       for(const [id,offset] of [['previousTopic',-1],['nextTopic',1]])$('#'+id).onclick=()=>{const next=pool[index+offset];if(!next)return;selected=next.id;readingTab='learn';reader();list();$('#noteReader').scrollIntoView({behavior:'smooth',block:'start'});};
     }
     $('#noteSearch').oninput=e=>{search=e.target.value;list();};$('#noteSubject').onchange=e=>{subject=e.target.value;selected=null;readingTab='learn';reader();list();};$('#referenceLessons').onclick=()=>{referenceMode=!referenceMode;selected=null;applyCourses();renderNotes();};$('#bookmarkedOnly').onclick=e=>{onlySaved=!onlySaved;e.currentTarget.classList.toggle('active',onlySaved);list();};$('#chooseCourses').onclick=coursePicker;$('#newNote').onclick=()=>editNote();$('#importNote').onclick=importNote;
@@ -124,18 +127,21 @@ const Studio = (() => {
   function allQuestions(){return practiceTopics.flatMap(t=>t.questions.map(q=>({...q,topic:t.title,subject:t.subject,topicId:t.id,course_id:t.course_id,board:t.board})));}
   function enrich(q){return allQuestions().find(x=>x.id===q.id)||q;}
   function topicAccuracy(topic){const guide=topics.find(t=>t.title===topic),names=new Set([topic,...(guide?.source_topics||[]).map(id=>allTopics.find(t=>t.id===id)?.title)].filter(Boolean));const attempts=workspace.attempts.filter(a=>names.has(a.topic));const total=attempts.reduce((s,a)=>s+a.total,0);return total?Math.round(attempts.reduce((s,a)=>s+a.marks,0)/total*100):null;}
-  function renderExam(){if(exam)return;const el=$('#view-exam');el.innerHTML=heading('Exam ready','Practice with purpose','Build a paper, target your weaker topics, and learn from every answer.')+`<div class="exam-launch-grid"><article class="feature-card blue"><span class="feature-symbol">◎</span><h2>Target test</h2><p>Questions from topics where your recorded scores are lowest. Unseen topics come next.</p><button class="primary-button" id="targetTest">Target my gaps →</button></article><article class="feature-card gold"><span class="feature-symbol">◷</span><h2>Timed mock</h2><p>A focused practice paper from the original question bank. Mark it against model answers.</p><button class="primary-button" id="mockTest">Start 20-minute mock →</button></article></div><article class="panel"><div class="panel-head"><div><span class="eyebrow">Make it yours</span><h3>Test builder</h3></div><span class="badge">${allQuestions().length} original practice questions</span></div><form id="testBuilder" class="builder"><label>Subject<select id="examSubject">${options()}</select></label><label>Topic<select id="examTopic"><option value="all">All topics</option></select></label><label>Difficulty<select id="examDifficulty"><option>All</option><option>Core</option><option>Develop</option><option>Challenge</option></select></label><label>Questions<input id="examCount" type="number" min="1" max="40" value="8"></label><label>Minutes<input id="examMinutes" type="number" min="0" max="180" value="0"></label><button class="primary-button">Build test</button></form><p class="muted">0 minutes = untimed. Original course-specific practice; these are not official past papers.</p></article><article class="panel paper-links"><span class="eyebrow">From the source</span><h3>Official past papers & specifications</h3><p>Use your board’s official resources alongside the original practice bank.</p><div class="reader-actions"><a href="https://www.aqa.org.uk/find-past-papers-and-mark-schemes" target="_blank" rel="noopener">AQA ↗</a><a href="https://qualifications.pearson.com/en/support/support-topics/exams/past-papers.html" target="_blank" rel="noopener">Pearson Edexcel ↗</a><a href="https://www.ocr.org.uk/qualifications/past-paper-finder/" target="_blank" rel="noopener">OCR ↗</a><a href="https://www.bbc.co.uk/bitesize" target="_blank" rel="noopener">Bitesize lessons ↗</a></div></article>`;
+  function renderExam(){if(exam)return;const el=$('#view-exam');el.innerHTML=heading('Exam ready','Practice with purpose','Build a paper, target your weaker topics, and learn from every answer.')+`<div class="exam-launch-grid"><article class="feature-card blue"><span class="feature-symbol">◎</span><h2>Target test</h2><p>Questions from topics where your recorded scores are lowest. Unseen topics come next.</p><button class="primary-button" id="targetTest">Target my gaps →</button></article><article class="feature-card gold"><span class="feature-symbol">◷</span><h2>Timed mock</h2><p>A focused practice paper from the original question bank. Mark it against model answers.</p><button class="primary-button" id="mockTest">Start 20-minute mock →</button></article></div><article class="panel"><div class="panel-head"><div><span class="eyebrow">Make it yours</span><h3>Test builder</h3></div><span class="badge">${allQuestions().length} original practice questions</span></div><form id="testBuilder" class="builder"><label>Subject<select id="examSubject">${options()}</select></label><label>Topic<select id="examTopic"><option value="all">All topics</option></select></label><label>Difficulty<select id="examDifficulty"><option>All</option><option>Core</option><option>Develop</option><option>Challenge</option></select></label><label>Questions<input id="examCount" type="number" min="1" max="40" value="8"></label><label>Minutes<input id="examMinutes" type="number" min="0" max="180" value="0"></label><button class="primary-button">Build test</button></form><p class="muted">0 minutes = untimed. Original course-specific practice; these are not official past papers.</p></article><article class="panel paper-links"><h3>Past papers and review</h3><div class="reader-actions"><button class="small-button" id="openPapers">Past-paper library</button><button class="small-button" id="openMistakes">Mistake Bank</button><button class="small-button" id="openPersonalQuizzes">My quizzes</button></div></article>`;
+    $('#openPapers').onclick=()=>paperLibrary();
+    $('#openMistakes').onclick=mistakeBank;
+    $('#openPersonalQuizzes').onclick=personalQuizzes;
     const updateTopics=()=>{const s=$('#examSubject').value;$('#examTopic').innerHTML='<option value="all">All topics</option>'+practiceTopics.filter(t=>s==='All subjects'||t.subject===s).map(t=>`<option value="${t.id}">${esc(t.title)}</option>`).join('');};$('#examSubject').onchange=updateTopics;updateTopics();
     $('#testBuilder').onsubmit=e=>{e.preventDefault();const s=$('#examSubject').value,t=$('#examTopic').value,d=$('#examDifficulty').value;const qs=allQuestions().filter(q=>(s==='All subjects'||q.subject===s)&&(t==='all'||q.topicId===t)&&(d==='All'||q.difficulty===d));if(!qs.length){toast('No questions match those filters.');return;}startExam(shuffle(qs).slice(0,Math.max(1,Number($('#examCount').value))),Number($('#examMinutes').value));};
     $('#targetTest').onclick=()=>{const ranked=practiceTopics.slice().sort((a,b)=>(topicAccuracy(a.title)??50)-(topicAccuracy(b.title)??50));startExam(ranked.slice(0,5).flatMap(t=>t.questions.slice(0,1)),0);};$('#mockTest').onclick=()=>startExam(shuffle(allQuestions()).slice(0,10),20);
   }
   const shuffle=a=>{const result=a.slice();for(let i=result.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[result[i],result[j]]=[result[j],result[i]];}return result;};
-  function startExam(questions,minutes){if(!questions.length){toast('Choose your courses before starting practice.');coursePicker();return;}stopTimer();exam={questions:questions.map(enrich),answers:{},index:0,marking:false,marks:{},aiFeedback:{},markers:{},minutes,end:minutes?Date.now()+minutes*60000:0,id:uid(),saved:false};renderExamSession();if(minutes){timer=setInterval(()=>{const left=Math.max(0,exam.end-Date.now());if($('#examClock'))$('#examClock').textContent=`${Math.floor(left/60000)}:${String(Math.floor(left/1000)%60).padStart(2,'0')}`;if(left===0){captureAnswer();finishExam();toast('Time is up. Review and mark your paper.');}},1000);}}
+  function startExam(questions,minutes,options={}){if(!questions.length){toast('Choose your courses before starting practice.');coursePicker();return;}stopTimer();exam={questions:questions.map(enrich),answers:{},index:0,marking:false,marks:{},aiFeedback:{},markers:{},minutes,end:minutes?Date.now()+minutes*60000:0,id:uid(),saved:false,...options};renderExamSession();if(minutes){timer=setInterval(()=>{const left=Math.max(0,exam.end-Date.now());if($('#examClock'))$('#examClock').textContent=`${Math.floor(left/60000)}:${String(Math.floor(left/1000)%60).padStart(2,'0')}`;if(left===0){captureAnswer();finishExam();toast('Time is up. Review and mark your paper.');}},1000);}}
   function stopTimer(){if(timer)clearInterval(timer);timer=null;}
   function captureAnswer(){if(exam&&$('#examAnswer'))exam.answers[exam.questions[exam.index].id]=$('#examAnswer').value;}
-  function renderExamSession(){const q=exam.questions[exam.index];$('#view-exam').innerHTML=heading(exam.marking?'Review & marking':'Practice paper',exam.marking?'Make every mark count.':'One question at a time.',`${exam.questions.length} questions · ${exam.questions.reduce((s,q)=>s+q.marks,0)} marks`,'<button class="small-button" id="exitExam">Exit test</button>')+`<div class="exam-session panel"><div class="exam-session-top"><span class="badge">${esc(q.subject)} · ${esc(q.topic)}</span><span id="examClock">${exam.minutes&&!exam.marking?`${exam.minutes}:00`:'Untimed'}</span></div><div class="test-progress"><i style="width:${(exam.index+1)/exam.questions.length*100}%"></i></div><div class="question-counter">Question ${exam.index+1} of ${exam.questions.length} <span>${q.marks} marks</span></div><h2>${esc(q.prompt)}</h2>${exam.marking?`<div class="your-answer"><span class="eyebrow">Your answer</span><p>${esc(exam.answers[q.id]||'No answer given.')}</p></div><div class="model-answer"><span class="eyebrow">Model answer</span><p>${esc(q.answer)}</p><p class="muted">${q.type==='self'?'Accept accurate, well-explained alternatives.':'Check reasoning and units as well as the final answer.'}</p><ul class="mark-scheme-list">${(q.mark_scheme||[]).map(p=>`<li>${esc(p.text)} <b>${p.marks} mark</b></li>`).join('')}</ul></div><div id="rianMarkPanel"></div><label class="mark-control">Marks awarded (self assessment)<select id="awardedMarks">${Array.from({length:q.marks+1},(_,i)=>`<option value="${i}" ${Number(exam.marks[q.id]??0)===i?'selected':''}>${i} / ${q.marks}</option>`).join('')}</select></label>`:`<label>Your answer<textarea id="examAnswer" rows="7" maxlength="8000" placeholder="Show your reasoning and include units…">${esc(exam.answers[q.id])}</textarea></label>`}<div class="exam-navigation"><button class="small-button" id="prevQuestion" ${exam.index===0?'disabled':''}>← Previous</button><span>${exam.marking?'Compare honestly with the model answer.':'Your answers stay on screen until you finish.'}</span><button class="primary-button" id="nextQuestion">${exam.index===exam.questions.length-1?(exam.marking?'Save results':'Finish & mark'):'Next →'}</button></div></div>`;
+  function renderExamSession(){const q=exam.questions[exam.index];$('#view-exam').innerHTML=heading(exam.marking?'Review & marking':'Practice paper',exam.marking?'Make every mark count.':'One question at a time.',`${exam.questions.length} questions · ${exam.questions.reduce((s,q)=>s+q.marks,0)} marks`,'<button class="small-button" id="exitExam">Exit test</button>')+`<div class="exam-session panel"><div class="exam-session-top"><span class="badge">${esc(q.subject)} · ${esc(q.topic)}</span><span id="examClock">${exam.minutes&&!exam.marking?`${exam.minutes}:00`:'Untimed'}</span></div><div class="test-progress"><i style="width:${(exam.index+1)/exam.questions.length*100}%"></i></div><div class="question-counter">Question ${exam.index+1} of ${exam.questions.length} <span>${q.marks} marks</span></div><h2>${esc(q.prompt)}</h2>${exam.marking?`<div class="your-answer"><span class="eyebrow">Your answer</span><p>${esc(exam.answers[q.id]||'No answer given.')}</p></div><div class="model-answer"><span class="eyebrow">Model answer</span><p>${esc(q.answer)}</p><p class="muted">${exam.personal||q.type==='self'?'Accept accurate, well-explained alternatives.':'Check reasoning and units as well as the final answer.'}</p><ul class="mark-scheme-list">${(q.mark_scheme||[]).map(p=>`<li>${esc(p.text)} <b>${p.marks} mark</b></li>`).join('')}</ul></div><div id="rianMarkPanel"></div><label class="mark-control">Marks awarded (self assessment)<select id="awardedMarks">${Array.from({length:q.marks+1},(_,i)=>`<option value="${i}" ${Number(exam.marks[q.id]??0)===i?'selected':''}>${i} / ${q.marks}</option>`).join('')}</select></label>`:`<label>Your answer<textarea id="examAnswer" rows="7" maxlength="8000" placeholder="Show your reasoning and include units…">${esc(exam.answers[q.id])}</textarea></label>`}<div class="exam-navigation"><button class="small-button" id="prevQuestion" ${exam.index===0?'disabled':''}>← Previous</button><span>${exam.marking?'Compare honestly with the model answer.':'Your answers stay on screen until you finish.'}</span><button class="primary-button" id="nextQuestion">${exam.index===exam.questions.length-1?(exam.marking?'Save results':'Finish & mark'):'Next →'}</button></div></div>`;
     $('#exitExam').onclick=()=>{if(!confirm('Leave this test? Unsubmitted answers will be lost.'))return;stopTimer();exam=null;renderExam();};
-    const capture=()=>{captureAnswer();if($('#awardedMarks'))exam.marks[q.id]=Number($('#awardedMarks').value);};$('#prevQuestion').onclick=()=>{capture();exam.index--;renderExamSession();};$('#nextQuestion').onclick=()=>{capture();if(exam.index<exam.questions.length-1){exam.index++;renderExamSession();}else if(exam.marking)saveResults();else finishExam();};if(exam.marking)attachMarking(q);
+    const capture=()=>{captureAnswer();if($('#awardedMarks'))exam.marks[q.id]=Number($('#awardedMarks').value);};$('#prevQuestion').onclick=()=>{capture();exam.index--;renderExamSession();};$('#nextQuestion').onclick=()=>{capture();if(exam.index<exam.questions.length-1){exam.index++;renderExamSession();}else if(exam.marking)saveResults();else finishExam();};if(exam.marking&&!exam.personal)attachMarking(q);
   }
 
   function attachMarking(q){
@@ -146,7 +152,46 @@ const Studio = (() => {
     };render();
   }
   function finishExam(){stopTimer();exam.marking=true;exam.index=0;renderExamSession();}
-  async function saveResults(){if(exam.saved)return;const current=exam;const attempts=current.questions.map((q,i)=>({id:`${current.id}-${i}`,question:q.id,topic:q.topic,subject:q.subject,answer:current.answers[q.id]||'',marker:current.markers[q.id]||'Self assessment',feedback:current.aiFeedback[q.id]?JSON.stringify(current.aiFeedback[q.id]):'',course_id:q.course_id,marks:current.marks[q.id]||0,total:q.marks,date:new Date().toISOString()}));workspace.attempts=workspace.attempts.filter(a=>!attempts.some(b=>b.id===a.id)).concat(attempts).slice(-1000);$('#nextQuestion').disabled=true;if(!await persist()){$('#nextQuestion').disabled=false;return;}current.saved=true;const got=attempts.reduce((s,a)=>s+a.marks,0),total=attempts.reduce((s,a)=>s+a.total,0);$('#view-exam').innerHTML=heading('Practice complete','Progress, one paper at a time.','Your results are saved to your account.')+`<div class="result-panel panel"><div class="result-ring">${Math.round(got/total*100)}<small>%</small></div><h2>${got} out of ${total} marks</h2><p>Assessed against the original model answers and marking criteria.</p><div class="result-breakdown">${attempts.map(a=>`<div><span>${esc(a.topic)}</span><strong>${a.marks}/${a.total}</strong></div>`).join('')}</div><div class="reader-actions"><button class="primary-button" id="reviewGaps">View my progress</button><button class="small-button" id="anotherPaper">Another paper</button></div></div>`;exam=null;$('#reviewGaps').onclick=()=>{renderInsights();Hub.go('insights');};$('#anotherPaper').onclick=renderExam;renderDashboard();}
+  async function saveResults(){
+    if(exam.saved || exam.saving)return;
+    const current=exam;
+    current.saving=true;
+    const attempts=current.questions.map((q,i)=>({
+      id:current.id+'-'+i,question:q.id,topic:q.topic,subject:q.subject,answer:current.answers[q.id]||'',
+      marker:current.markers[q.id]||'Self assessment',feedback:current.aiFeedback[q.id]?JSON.stringify(current.aiFeedback[q.id]):'',
+      course_id:q.course_id,marks:current.marks[q.id]||0,total:q.marks,date:new Date().toISOString(),
+      study_day:dateISO(),review_for:current.reviews?.[q.id]||''
+    }));
+    $('#nextQuestion').disabled=true;
+    $('#exitExam').disabled=true;
+    $('#prevQuestion').disabled=true;
+    if(!current.personal){
+      workspace.attempts=workspace.attempts.filter(a=>!attempts.some(b=>b.id===a.id)).concat(attempts).slice(-1000);
+      if(current.daily){
+        const {day,started,subject}=current.daily;
+        const log={id:current.id,title:'Today’s revision',date:day,time:'',subject,done:true,minutes:Math.min(10,Math.max(1,Math.round((Date.now()-started)/60000)))};
+        workspace.sessions=workspace.sessions.filter(s=>s.id!==log.id).concat(log).slice(-1000);
+      }
+      if(!await persist()){
+        current.saving=false;
+        if(exam===current)renderExamSession();
+        return;
+      }
+    }
+    if(exam!==current)return;
+    current.saved=true;
+    const got=attempts.reduce((s,a)=>s+a.marks,0),total=attempts.reduce((s,a)=>s+a.total,0);
+    $('#view-exam').innerHTML=heading('Practice complete','Your results',current.personal?'Self-assessed quiz results.':'Your results are saved to your account.')+
+      '<div class="result-panel panel"><div class="result-ring">'+Math.round(got/total*100)+'<small>%</small></div><h2>'+got+' out of '+total+' marks</h2>'+
+      '<div class="result-breakdown">'+attempts.map(a=>'<div><span>'+esc(a.topic)+'</span><strong>'+a.marks+'/'+a.total+'</strong></div>').join('')+
+      '</div><div class="reader-actions"><button class="primary-button" id="reviewGaps">'+(current.personal?'My quizzes':'Mistake Bank')+'</button><button class="small-button" id="anotherPaper">Another paper</button></div></div>';
+    exam=null;
+    $('#reviewGaps').onclick=current.personal?personalQuizzes:mistakeBank;
+    $('#anotherPaper').onclick=renderExam;
+    renderPlanner();
+    renderInsights();
+    renderDashboard();
+  }
   function renderPlanner(){const upcoming=workspace.sessions.slice().sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));$('#view-planner').innerHTML=heading('Room to breathe','Your study plan','A realistic timetable built around your subjects and exam dates.','<button class="small-button" id="addExam">＋ Exam date</button><button class="primary-button" id="addSession">＋ Study session</button>')+`<div class="planner-grid"><article class="panel"><span class="eyebrow">Looking ahead</span><h3>Exam countdown</h3><div class="countdown-list">${workspace.exams.map(e=>{const days=Math.ceil((new Date(e.date+'T00:00:00')-new Date(dateISO()+'T00:00:00'))/86400000);return `<div class="countdown"><div><strong>${esc(e.subject)}</strong><small>${esc(e.board)} · ${esc(e.date)}</small></div><b>${days>=0?days:'—'}<small>days</small></b><button class="text-button" data-delete-exam="${esc(e.id)}" aria-label="Remove ${esc(e.subject)} exam">×</button></div>`;}).join('')||'<div class="empty">Add your first exam date.</div>'}</div></article><article class="feature-card blue"><span class="feature-symbol">✦</span><h3>A little, every day.</h3><p>Generate a seven-day plan. Give weaker topics more attention and keep sessions short.</p><label>Daily study time<select id="dailyMinutes"><option value="30">30 minutes</option><option value="60" selected>60 minutes</option><option value="90">90 minutes</option><option value="120">120 minutes</option></select></label><button class="primary-button" id="generatePlan">Plan my week →</button></article></div><article class="panel"><div class="panel-head"><h3>Upcoming study sessions</h3><span class="badge">${upcoming.filter(s=>!s.done).length} to do</span></div><div class="session-list">${upcoming.map(s=>`<div class="session-row ${s.done?'done':''}"><button class="check-session" data-complete="${esc(s.id)}" aria-label="${s.done?'Reopen':'Complete'} ${esc(s.title)}">${s.done?'✓':'○'}</button><div><strong>${esc(s.title)}</strong><small>${esc(s.subject)} · ${esc(s.date)}${s.time?' at '+esc(s.time):''}</small></div><span>${s.minutes} min</span><button class="text-button" data-delete-session="${esc(s.id)}" aria-label="Delete session">×</button></div>`).join('')||'<div class="empty">Make space for your next small win. Add a session or plan your week.</div>'}</div></article>`;
     $('#addExam').onclick=()=>planForm('exam');$('#addSession').onclick=()=>planForm('session');$('#generatePlan').onclick=generatePlan;document.querySelectorAll('[data-complete]').forEach(b=>b.onclick=async()=>{const s=workspace.sessions.find(s=>s.id===b.dataset.complete);s.done=!s.done;await persist();renderPlanner();renderInsights();renderDashboard();});document.querySelectorAll('[data-delete-session]').forEach(b=>b.onclick=async()=>{workspace.sessions=workspace.sessions.filter(s=>s.id!==b.dataset.deleteSession);await persist();renderPlanner();});document.querySelectorAll('[data-delete-exam]').forEach(b=>b.onclick=async()=>{workspace.exams=workspace.exams.filter(s=>s.id!==b.dataset.deleteExam);await persist();renderPlanner();});
   }
@@ -156,15 +201,303 @@ const Studio = (() => {
   }
   function download(name,text,type){const url=URL.createObjectURL(new Blob([text],{type}));const a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
   function exportCards(){const deck=$('#flashcardDeckFilter').value;const cards=(Hub.getData().flashcards||[]).filter(c=>deck==='all'||c.deck===deck);if(!cards.length){toast('Create or import cards first.');return;}modal(`<h2>Take your study set with you</h2><p>${cards.length} cards · ${esc(deck==='all'?'All sets':deck)}</p><p>Download a CSV to share or import elsewhere, or a self-contained flashcard page for offline study.</p><div class="reader-actions"><button class="primary-button" id="cardsCSV">Download CSV</button><button class="small-button" id="cardsOffline">Offline flashcards</button></div>`);$('#cardsCSV').onclick=()=>{const quote=s=>'"'+String(s).replace(/"/g,'""')+'"';download('revisioncore-cards.csv','Question,Answer\r\n'+cards.map(c=>[c.question,c.answer].map(quote).join(',')).join('\r\n'),'text/csv;charset=utf-8');};$('#cardsOffline').onclick=()=>{const safe=JSON.stringify(cards.map(c=>({question:c.question,answer:c.answer}))).replace(/</g,'\\u003c');download('revisioncore-offline.html',`<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>RevisionCore · Offline flashcards</title><style>*{box-sizing:border-box}body{font:16px/1.6 system-ui;background:#f2f5fb;color:#14203d;max-width:720px;margin:70px auto;padding:20px}h1{letter-spacing:-1px}button{font:inherit;cursor:pointer;border:1px solid #dce5f2;border-radius:14px;background:white;color:#17315c;padding:12px 22px}#card{width:100%;min-height:300px;margin:25px 0;padding:35px;font-size:25px;border-radius:25px;box-shadow:0 15px 50px #294a7b0e;white-space:pre-wrap}nav{display:flex;justify-content:space-between;align-items:center}small{color:#7b87a0}</style><h1>RevisionCore</h1><p>Offline flashcards · click a card to flip it</p><button id="card" aria-label="Flip flashcard"></button><nav><button id="previous">← Previous</button><small id="position"></small><button id="next">Next →</button></nav><p><small>Space to flip · arrow keys to move · private copy stored in this file</small></p><script>const cards=${safe};let i=0,back=false;function render(){document.querySelector('#card').textContent=back?cards[i].answer:cards[i].question;document.querySelector('#position').textContent=(i+1)+' / '+cards.length}document.querySelector('#card').onclick=()=>{back=!back;render()};document.querySelector('#previous').onclick=()=>{i=(i-1+cards.length)%cards.length;back=false;render()};document.querySelector('#next').onclick=()=>{i=(i+1)%cards.length;back=false;render()};document.onkeydown=e=>{if(e.code==='Space'){e.preventDefault();document.querySelector('#card').click()}if(e.key==='ArrowLeft')document.querySelector('#previous').click();if(e.key==='ArrowRight')document.querySelector('#next').click()};render();<\/script></html>`,'text/html');};}
-  function restore(){modal('<h2>Restore your study workspace</h2><p>This replaces your notes, sessions, exam dates and practice history with the backup. Your existing flashcards and account stay separate.</p><input id="backupFile" type="file" accept=".json"><p id="backupError" role="alert"></p>');$('#backupFile').onchange=async e=>{try{const file=e.target.files[0];if(!file||file.size>900000)throw new Error('Choose a RevisionCore backup under 900 KB.');const j=JSON.parse(await file.text());if(j.version!==1||!j.workspace||!['notes','attempts','sessions','exams','bookmarks','completed'].every(k=>Array.isArray(j.workspace[k])))throw new Error('Invalid RevisionCore backup.');if(!confirm('Replace your workspace with this backup?'))return;const result=await api('/api/study/workspace',{method:'PUT',body:JSON.stringify(j.workspace)});workspace={...defaults(),...result.workspace};applyCourses();if(workspace.courses_configured){await api('/api/study/courses',{method:'PUT',body:JSON.stringify({courses:workspace.selected_courses})});await Hub.load();}close();renderAll();toast('Backup restored.');}catch(error){$('#backupError').textContent=error.message;}};}
+  function restore(){modal('<h2>Restore your study workspace</h2><p>This replaces your notes, personal quizzes, sessions, exam dates and practice history with the backup. Your existing flashcards and account stay separate.</p><input id="backupFile" type="file" accept=".json"><p id="backupError" role="alert"></p>');$('#backupFile').onchange=async e=>{try{const file=e.target.files[0];if(!file||file.size>900000)throw new Error('Choose a RevisionCore backup under 900 KB.');const j=JSON.parse(await file.text());if(j.version!==1||!j.workspace||!['notes','attempts','sessions','exams','bookmarks','completed'].every(k=>Array.isArray(j.workspace[k])))throw new Error('Invalid RevisionCore backup.');if(!confirm('Replace your workspace with this backup?'))return;const result=await api('/api/study/workspace',{method:'PUT',body:JSON.stringify(j.workspace)});workspace={...defaults(),...result.workspace};applyCourses();if(workspace.courses_configured){await api('/api/study/courses',{method:'PUT',body:JSON.stringify({courses:workspace.selected_courses})});await Hub.load();}close();renderAll();toast('Backup restored.');}catch(error){$('#backupError').textContent=error.message;}};}
   function printContent(title,html){let frame=$('#printFrame');if(frame)frame.remove();frame=document.createElement('iframe');frame.id='printFrame';frame.title='Printable revision notes';frame.style.cssText='position:fixed;width:1px;height:1px;left:-10000px;border:0';document.body.append(frame);const doc=frame.contentDocument;doc.open();doc.write(`<!doctype html><html><head><title>${esc(title)}</title><style>body{font:16px/1.7 system-ui;max-width:760px;margin:40px auto;color:#182039}button,.reader-actions{display:none}h2{font-size:32px}h3{margin-top:30px}.exam-tip{padding:18px;border:1px solid #ddd}.muted{color:#777}section{break-inside:avoid}</style></head><body>${html}<footer><hr>RevisionCore · Personal revision copy</footer></body></html>`);doc.close();setTimeout(()=>{frame.contentWindow.focus();frame.contentWindow.print();},250);}
   function renderDashboard(){if(!loaded)return;const data=Hub.getData(),courses=(data.subjects||[]).map(s=>typeof s==='string'?{name:s}:s);let dashboard=$('#studioDashboard');if(!dashboard){dashboard=document.createElement('div');dashboard.id='studioDashboard';$('.welcome').after(dashboard);}
     const shown=courses;const icons=[icon('math'),icon('notes'),icon('science'),icon('science')];const colours=['blue','gold','rose','mint'];const weekday=new Date().toLocaleDateString('en-GB',{weekday:'long'}).toLowerCase();const lessons=(data.timetable||[]).filter(t=>t.day===weekday).sort((a,b)=>a.start.localeCompare(b.start));const total=workspace.attempts.reduce((s,a)=>s+a.total,0),marks=workspace.attempts.reduce((s,a)=>s+a.marks,0);
     dashboard.innerHTML=`<div class="dashboard-courses">${shown.length?'':'<button class="dashboard-course blue" id="dashboardChooseCourses"><span class="course-glyph">＋</span><strong>Choose your courses</strong><small>Bring your exam-board library into focus.</small></button>'}${shown.map((c,i)=>`<button class="dashboard-course ${colours[i%colours.length]}" data-course-open="${esc(c.name)}"><span class="course-glyph">${icons[i%icons.length]}</span><strong>${esc(c.name)}</strong><small>${esc(c.course||'GCSE revision')}</small><span class="course-footer"><i>${c.name.charAt(0)}</i>${esc(c.exam_board||(c.starter?'Explore the library':'Your course'))}</span></button>`).join('')}</div><article class="schedule-panel panel"><div class="panel-head"><div><h3>Class schedule</h3><p>Space for a focused day</p></div><button class="text-button" id="scheduleOpen">View all →</button></div><div class="schedule-plot"><div class="schedule-now"></div>${lessons.length?lessons.slice(0,4).map((t,i)=>{const h=Number(t.start.slice(0,2))+Number(t.start.slice(3,5))/60;const pos=Math.min(77,Math.max(0,(h-8)/9*100));return `<button class="schedule-pill ${i%2?'gold':'blue'}" style="left:${pos}%;top:${30+i*55}px" data-schedule><span>${i%2?'▧':'⚗'}</span><div><strong>${esc(t.subject)}</strong><small>${esc(t.start)}–${esc(t.end)} · ${esc(t.room||'Lesson')}</small></div></button>`;}).join(''):'<div class="schedule-empty"><span>◷</span><strong>Your day, beautifully organised.</strong><p>Add your lessons to see today’s schedule.</p><button class="small-button" id="scheduleAdd">＋ Add a class</button></div>'}</div><div class="schedule-axis">${['8am','9am','10am','11am','12pm','1pm','2pm','3pm','4pm','5pm'].map(t=>`<span>${t}</span>`).join('')}</div></article><aside class="dashboard-score"><div class="accuracy-chip"><strong>${total?Math.round(marks/total*100)+'%':'—'}</strong><small>Accuracy</small></div><button class="gold-tower" id="scoreOpen"><span>★</span><div>${total?'Your practice':'Start your'}<br>${total?'progress':'first practice'}</div><small>${total?workspace.attempts.length+' answers recorded':'Build confidence daily'}</small></button></aside>`;
     dashboard.querySelectorAll('[data-course-open]').forEach(b=>b.onclick=()=>{subject=subjects().includes(b.dataset.courseOpen)?b.dataset.courseOpen:'All subjects';selected=null;search='';renderNotes();Hub.go('notes');});$('#dashboardChooseCourses')?.addEventListener('click',coursePicker);$('#scheduleOpen').onclick=()=>Hub.go('timetable');$('#scheduleAdd')?.addEventListener('click',()=>{$('#addLessonBtn').click();});dashboard.querySelectorAll('[data-schedule]').forEach(b=>b.onclick=()=>Hub.go('timetable'));$('#scoreOpen').onclick=()=>Hub.go(total?'insights':'exam');
+    const daily=document.createElement('article');
+    daily.className='panel revision-today';
+    const due=reviewEntries().filter(e=>e.due&&e.due<=dateISO()).length;
+    daily.innerHTML='<div><h3>Today’s revision</h3><p>'+due+' reviews due</p></div><div class="reader-actions"><button class="primary-button" id="startDailyRevision">Start 10-minute session</button><button class="small-button" id="dashboardMistakes">Mistake Bank</button></div>';
+    dashboard.prepend(daily);
+    $('#startDailyRevision').onclick=dailyRevision;
+    $('#dashboardMistakes').onclick=mistakeBank;
     let assignments=$('#studioAssignments');if(!assignments){assignments=document.createElement('article');assignments.id='studioAssignments';assignments.className='assignment-panel';dashboard.after(assignments);}assignments.innerHTML=`<div class="panel-head"><div><h3>Upcoming assignments</h3><p>A clear view of what comes next</p></div><button class="small-button" id="dashboardAddTask">＋ Add task</button></div><div class="assignment-scroll"><table class="assignment-table"><thead><tr><th>Assignment</th><th>Due date</th><th>Subject</th><th>Priority</th><th>Status</th><th></th></tr></thead><tbody>${(data.tasks||[]).slice().sort((a,b)=>(a.due||'9999').localeCompare(b.due||'9999')).slice(0,5).map(t=>`<tr><td><span class="assignment-icon">▧</span><div><strong>${esc(t.title)}</strong><small>${esc(t.subject||'School task')}</small></div></td><td>${esc(t.due||'No date')}</td><td>${esc(t.subject||'—')}</td><td>${esc(t.priority||'Normal')}</td><td><span class="status-tag ${t.done?'mint':t.due&&t.due<dateISO()?'gold':'blue'}">${t.done?'Completed':t.due&&t.due<dateISO()?'Overdue':'To do'}</span></td><td><button class="small-button" data-task-open>View details</button></td></tr>`).join('')||'<tr><td colspan="6"><div class="empty">All clear. Add homework or a revision deadline to get started.</div></td></tr>'}</tbody></table></div>`;$('#dashboardAddTask').onclick=()=>$('#addTaskBtn').click();assignments.querySelectorAll('[data-task-open]').forEach(b=>b.onclick=()=>Hub.go('tasks'));
     let profile=$('#topProfile');if(!profile){profile=document.createElement('button');profile.id='topProfile';profile.className='top-profile';$('.top-actions').append(profile);}const p=data.profile||{},name=p.display_name||p.username||'Student';profile.innerHTML=`<span class="profile-avatar">${esc(name.charAt(0).toUpperCase())}</span><span><strong>${esc(name)}</strong><small>${esc(p.year_group||'Your study space')}</small></span><span>⌄</span>`;profile.onclick=()=>Hub.go('settings');
   }
+
+  function addReviewDays(day, count) {
+    const date = new Date(day + 'T12:00:00');
+    date.setDate(date.getDate() + count);
+    return dateISO(date);
+  }
+
+  function reviewEntries() {
+    const questions = new Map(allQuestions().map(q => [q.id, q]));
+    return RevisionTools.mistakes(workspace.attempts, addReviewDays)
+      .filter(entry => questions.has(entry.question))
+      .map(entry => ({...entry, q: questions.get(entry.question)}))
+      .sort((a, b) => (a.due || '9999').localeCompare(b.due || '9999'));
+  }
+
+  function openGuide(t) {
+    close();
+    referenceMode = !libraryIds.has(t.id);
+    applyCourses();
+    selected = t.id;
+    subject = t.subject;
+    search = '';
+    renderNotes();
+    Hub.go('notes');
+  }
+
+  function launchPractice(questions, minutes, options = {}) {
+    if (exam) {
+      toast('Finish or exit your current test first.');
+      Hub.go('exam');
+      return;
+    }
+    close();
+    Hub.go('exam');
+    startExam(questions, minutes, options);
+  }
+
+  function retryQuestion(entry, used = new Set()) {
+    const candidates = allQuestions().filter(q => q.topicId === entry.q.topicId && q.id !== entry.q.id && !used.has(q.id));
+    const seen = new Set(workspace.attempts.map(a => a.question));
+    return candidates.find(q => !seen.has(q.id)) || candidates.find(q => q.id !== entry.last.question) || entry.q;
+  }
+
+  function mistakeBank() {
+    const entries = reviewEntries();
+    const questions = new Map(allQuestions().map(q => [q.id, q]));
+    modal('<h2>Mistake Bank</h2><div class="revision-list">' + (entries.map(({q, missed, last, due, streak}, i) => {
+      let feedback = '';
+      try { feedback = JSON.parse(missed.feedback || '{}').improvement || ''; } catch {}
+      const lastQuestion = questions.get(missed.question) || q;
+      return `<details><summary><strong>${esc(q.topic)}</strong> · ${esc(q.prompt)}<small>${due ? (due <= dateISO() ? 'Due now' : 'Due ' + due) : 'Review cycle complete'}</small></summary>
+        <p>Missed score ${missed.marks}/${missed.total} · Latest score ${last.marks}/${last.total} · ${streak} successful retries</p>
+        <p>${esc(lastQuestion.prompt)}</p><p><strong>Your answer</strong> ${esc(missed.answer || 'No answer given')}</p>
+        <p><strong>${feedback ? 'Marking feedback' : 'Model answer'}</strong> ${esc(feedback || lastQuestion.answer)}</p>
+        <div class="reader-actions"><button class="small-button" data-mistake-guide="${i}">Open notes</button><button class="primary-button" data-mistake-retry="${i}">Retry this skill</button></div></details>`;
+    }).join('') || '<p>Missed marks appear here after you save a test.</p>') + '</div>');
+    document.querySelectorAll('[data-mistake-guide]').forEach(b => b.onclick = () => {
+      const q = entries[b.dataset.mistakeGuide].q;
+      openGuide(courseTopics.find(t => libraryIds.has(t.id) && (t.id === q.topicId || t.source_topics?.includes(q.topicId))) || courseTopics.find(t => t.id === q.topicId));
+    });
+    document.querySelectorAll('[data-mistake-retry]').forEach(b => b.onclick = () => {
+      const entry = entries[b.dataset.mistakeRetry];
+      const q = retryQuestion(entry);
+      launchPractice([q], 0, {reviews: {[q.id]: entry.question}});
+    });
+  }
+
+  function dailyRevision() {
+    const day = dateISO();
+    const upcoming = workspace.exams.filter(e => e.date >= day && subjects().includes(e.subject))
+      .sort((a, b) => a.date.localeCompare(b.date))[0];
+    const priority = q => Number(q.subject !== upcoming?.subject);
+    const due = reviewEntries().filter(e => e.due && e.due <= day).sort((a, b) => priority(a.q) - priority(b.q));
+    const questions = [], used = new Set(), reviews = {};
+    for (const entry of due) {
+      if (questions.length === 3) break;
+      const q = retryQuestion(entry, used);
+      if (used.has(q.id)) continue;
+      questions.push(q);
+      used.add(q.id);
+      reviews[q.id] = entry.question;
+    }
+    const bank = allQuestions();
+    const byId = new Map(bank.map(q => [q.id, q]));
+    const scores = new Map();
+    for (const attempt of workspace.attempts) {
+      const q = byId.get(attempt.question);
+      if (!q) continue;
+      const score = scores.get(q.topicId) || {marks: 0, total: 0};
+      score.marks += attempt.marks;
+      score.total += attempt.total;
+      scores.set(q.topicId, score);
+    }
+    const accuracy = q => {
+      const score = scores.get(q.topicId);
+      return score?.total ? 100 * score.marks / score.total : 50;
+    };
+    const weak = bank.filter(q => !used.has(q.id))
+      .sort((a, b) => priority(a) - priority(b) || accuracy(a) - accuracy(b))[0];
+    if (weak) questions.push(weak);
+    if (!questions.length) {
+      toast('Choose a course with practice questions to start revision.');
+      return;
+    }
+    const cardTopic = courseTopics.find(t => t.id === weak?.topicId && t.cards.length)
+      || courseTopics.find(t => t.subject === upcoming?.subject && t.cards.length)
+      || courseTopics.find(t => t.cards.length);
+    const cards = shuffle(cardTopic?.cards || []).slice(0, 3);
+    const started = Date.now();
+    modal(`<h2>Today’s revision</h2><p>${Object.keys(reviews).length} due reviews · ${questions.length} practice questions · ${cards.length} flashcards</p>
+      ${upcoming ? '<p>Prioritising ' + esc(upcoming.subject) + ' · ' + esc(upcoming.date) + '</p>' : ''}
+      <div class="revision-list">${cards.map(c => `<details><summary>${esc(c.question)}</summary><p>${esc(c.answer)}</p></details>`).join('')}</div>
+      <button class="primary-button" id="dailyPractice">Start timed practice</button>`);
+    $('#dailyPractice').onclick = () => launchPractice(questions, 7, {reviews, daily: {day, started, subject: upcoming?.subject || questions[0].subject}});
+  }
+
+  function courseDialog(title, render, courseId) {
+    const chosen = courses.filter(c => workspace.selected_courses.some(p => p.id === c.id));
+    modal(`<h2>${title}</h2>${chosen.length ? `<label>Course <select id="revisionCourse">${chosen.map(c => `<option value="${esc(c.id)}">${esc(c.subject)} · ${esc(c.id)}</option>`).join('')}</select></label><div id="revisionCourseBody"></div>` : '<p>Choose your courses to get started.</p>'}`);
+    if (!chosen.length) return;
+    const update = () => render(chosen.find(c => c.id === $('#revisionCourse').value), $('#revisionCourseBody'));
+    if (chosen.some(course => course.id === courseId)) $('#revisionCourse').value = courseId;
+    $('#revisionCourse').onchange = update;
+    update();
+  }
+
+  function paperLibrary(courseId) {
+    courseDialog('Past-paper library', (course, body) => {
+      const source = paperSources[course.id];
+      if (!source) {
+        body.textContent = 'Paper links are temporarily unavailable.';
+        return;
+      }
+      const links = items => items.map(r => `<a href="${esc(r.url)}" target="_blank" rel="noopener">${esc(r.title)} ↗</a>`).join('');
+      body.innerHTML = `<p>${esc(source.provider)} · ${esc(course.id)}</p>
+        <h3>Full papers and mark schemes</h3><div class="revision-links">${links(source.papers)}</div>
+        ${source.topics.length ? '<h3>Questions by topic</h3><div class="revision-links">' + links(source.topics) + '</div>' :
+          '<p>Cambridge provides the papers and specimens for this course.</p>'}`;
+    }, courseId);
+  }
+
+  function courseChecklist() {
+    courseDialog('Exam-board checklist', (course, body) => {
+      const guides = courseTopics.filter(t => t.course_id === course.id && libraryIds.has(t.id));
+      const questions = new Map(allQuestions().map(q => [q.id, q]));
+      const attempted = new Set(), fullMarks = new Set();
+      for (const attempt of workspace.attempts) {
+        const q = questions.get(attempt.question);
+        if (!q) continue;
+        attempted.add(q.topicId);
+        if (attempt.marks === q.marks) fullMarks.add(q.topicId);
+      }
+      body.innerHTML = `<p><a href="${esc(course.source)}" target="_blank" rel="noopener">Official specification ↗</a></p>
+        <p>Track the available topic guides. Demonstrated means full marks on a question attached directly to the guide.</p><div class="revision-list">` +
+        guides.map((t, i) => {
+          const practiceIds = [t.id, ...(t.source_topics || [])];
+          const practice = practiceIds.map(id => courseTopics.find(p => p.id === id)).find(p => p?.questions.length);
+          return `<details><summary><strong>${esc(t.title)}</strong><small>${workspace.completed.includes(t.id) ? '✓ Read' : 'Read pending'} · ${attempted.has(t.id) ? '✓ Practised' : practiceIds.some(id => attempted.has(id)) ? 'Chapter practised' : 'Practice pending'} · ${fullMarks.has(t.id) ? '✓ Demonstrated' : t.questions.length ? 'Demonstration pending' : 'Direct practice unavailable'}</small></summary>
+            <ul>${t.sections.map(s => '<li>' + esc(s.heading) + '</li>').join('')}</ul>
+            <div class="reader-actions"><button class="small-button" data-checklist-guide="${i}">Open guide</button>${practice ? '<button class="primary-button" data-checklist-practice="' + esc(practice.id) + '">Practise ' + (practice.id === t.id ? 'topic' : 'linked chapter') + '</button>' : ''}</div></details>`;
+        }).join('') + '</div>';
+      body.querySelectorAll('[data-checklist-guide]').forEach(b => b.onclick = () => openGuide(guides[b.dataset.checklistGuide]));
+      body.querySelectorAll('[data-checklist-practice]').forEach(b => b.onclick = () => launchPractice(shuffle(allQuestions().filter(q => q.topicId === b.dataset.checklistPractice)).slice(0, 4), 0));
+    });
+  }
+
+
+  function draftFromNotes() {
+    modal(`<h2>Turn notes into practice</h2><p>Paste notes or upload a TXT, Markdown or text-based PDF worksheet.</p>
+      <form id="practiceNotesForm" class="modal-form"><label>Worksheet <input id="practiceFile" type="file" accept=".txt,.md,.pdf"></label>
+      <label>Notes <textarea id="practiceSource" rows="8" maxlength="30000" required></textarea></label>
+      <p id="practiceStatus" role="status"></p><button class="primary-button">Generate drafts</button></form>`);
+    const form = $('#practiceNotesForm'), input = $('#practiceFile'), source = $('#practiceSource'), status = $('#practiceStatus');
+    input.onchange = async () => {
+      const file = input.files[0];
+      if (!file) return;
+      if (file.size > 5 * 1024 * 1024) {
+        status.textContent = 'Choose a worksheet up to 5 MB.';
+        return;
+      }
+      const button = form.querySelector('button');
+      input.disabled = button.disabled = true;
+      status.textContent = 'Reading worksheet…';
+      try {
+        let content;
+        if (/\.pdf$/i.test(file.name)) {
+          const body = new FormData();
+          body.append('worksheet', file);
+          content = (await api('/api/study/worksheet-text', {method: 'POST', headers: {}, body})).text;
+        } else if (/\.(txt|md)$/i.test(file.name)) {
+          content = await file.text();
+        } else {
+          throw new Error('Choose a TXT, Markdown or PDF worksheet.');
+        }
+        source.value = content.slice(0, 30000);
+        status.textContent = content.length > 30000 ? 'Loaded the first 30,000 characters.' : 'Worksheet loaded.';
+      } catch (error) {
+        status.textContent = error.message;
+      } finally {
+        input.disabled = button.disabled = false;
+      }
+    };
+    form.onsubmit = event => {
+      event.preventDefault();
+      const drafts = RevisionTools.noteDrafts(source.value);
+      if (drafts.length) editPracticeDrafts(drafts);
+      else status.textContent = 'Try longer sentences or write definitions as “term: explanation”.';
+    };
+  }
+
+  function editPracticeDrafts(drafts) {
+    modal(`<h2>Review your drafts</h2><form class="modal-form" id="practiceDraftForm">
+      <label>Set or quiz name <input name="title" maxlength="80" required value="My class notes"></label>
+      <label>Subject <select name="subject"><option value="">General</option>${options(false)}</select></label>
+      <div class="revision-list">${drafts.map((d, i) => `<fieldset><legend>Draft ${i + 1}</legend>
+        <label><input type="checkbox" data-include checked> Include</label><label>Question <textarea data-question rows="2" maxlength="600">${esc(d.question)}</textarea></label>
+        <label>Answer <textarea data-answer rows="2" maxlength="600">${esc(d.answer)}</textarea></label>
+        <p><strong>Source excerpt</strong> ${esc(d.excerpt)}</p></fieldset>`).join('')}</div>
+      <div class="reader-actions"><button class="primary-button" value="cards">Save flashcards</button><button class="small-button" value="quiz">Save quiz</button></div><p role="status"></p></form>`);
+    const form = $('#practiceDraftForm');
+    form.onsubmit = async event => {
+      event.preventDefault();
+      const status = form.querySelector('[role=status]');
+      const title = form.elements.namedItem('title').value.trim();
+      const subject = form.elements.namedItem('subject').value;
+      const items = [...form.querySelectorAll('fieldset')].filter(row => row.querySelector('[data-include]').checked).map(row => ({
+        question: row.querySelector('[data-question]').value.trim(), answer: row.querySelector('[data-answer]').value.trim()
+      }));
+      if (!title || !items.length || items.some(d => !d.question || !d.answer)) {
+        status.textContent = 'Enter a name and complete each included draft.';
+        return;
+      }
+      const owner = loadGeneration;
+      const buttons = [...form.querySelectorAll('button')];
+      buttons.forEach(b => b.disabled = true);
+      try {
+        if (event.submitter?.value === 'quiz') {
+          const id = form.dataset.quizId || (form.dataset.quizId = uid());
+          const others = workspace.personal_quizzes.filter(q => q.id !== id);
+          if (others.length >= 50) throw new Error('Delete an existing quiz before saving another.');
+          workspace.personal_quizzes = [...others, {id, title, subject, items}];
+          if (await persist() && owner === loadGeneration && $('#practiceDraftForm') === form) personalQuizzes();
+        } else {
+          const csv = value => '"' + value.replaceAll('"', '""') + '"';
+          const text = 'Question,Answer\n' + items.map(d => [d.question, d.answer].map(csv).join(',')).join('\n');
+          const result = await api('/api/student/flashcards/import', {method: 'POST', body: JSON.stringify({text, deck: title, subject, format: 'csv'})});
+          if (owner === loadGeneration) {
+            await Hub.load();
+            if ($('#practiceDraftForm') === form) close();
+            toast(result.added + ' flashcards added.');
+          }
+        }
+      } catch (error) {
+        status.textContent = error.message;
+      } finally {
+        buttons.forEach(b => b.disabled = false);
+      }
+    };
+  }
+
+  function personalQuizzes() {
+    const quizzes = workspace.personal_quizzes;
+    modal(`<h2>My quizzes</h2><div class="revision-list">${quizzes.map((q, i) => `<div class="reader-actions"><strong>${esc(q.title)}</strong><small>${esc(q.subject)} · ${q.items.length} questions</small><button class="primary-button" data-start-quiz="${i}">Start</button><button class="small-button" data-delete-quiz="${i}">Delete</button></div>`).join('') || '<p>Create a quiz from your class notes.</p>'}</div><button class="small-button" id="newNotesQuiz">Draft from notes</button>`);
+    $('#newNotesQuiz').onclick = draftFromNotes;
+    document.querySelectorAll('[data-start-quiz]').forEach(b => b.onclick = () => {
+      const quiz = quizzes[b.dataset.startQuiz];
+      const questions = quiz.items.map((item, i) => ({id: quiz.id + '-' + i, subject: quiz.subject || 'Personal quiz', topic: quiz.title, prompt: item.question, answer: item.answer, marks: 1}));
+      launchPractice(questions, 0, {personal: true});
+    });
+    document.querySelectorAll('[data-delete-quiz]').forEach(b => b.onclick = async () => {
+      const quiz = quizzes[b.dataset.deleteQuiz];
+      const owner = loadGeneration;
+      if (!confirm('Delete ' + quiz.title + '?')) return;
+      workspace.personal_quizzes = workspace.personal_quizzes.filter(q => q.id !== quiz.id);
+      const screen = $('#newNotesQuiz');
+      await persist();
+      if (owner === loadGeneration && screen === $('#newNotesQuiz')) personalQuizzes();
+    });
+  }
+
+
   function renderAll(){renderNotes();renderExam();renderPlanner();renderInsights();renderDashboard();renderSetLibrary();lockCourseEditor();}
 
   function lockCourseEditor(){

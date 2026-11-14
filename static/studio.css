@@ -101,3 +101,41 @@ body{font-size:14px;background:radial-gradient(ellipse at 45% 0,#fff 0,#eff3f6 7
 .topic-section-list button:hover,.topic-section-list button:focus-visible {color:#357cff}
 .lesson-diagram svg path {stroke-linecap:round;stroke-linejoin:round}
 .reading-section {scroll-margin-top:25px}
+ 
+.revision-today {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.revision-today h3, .revision-today p {
+  margin: 0;
+}
+.revision-list {
+  display: grid;
+  gap: 10px;
+  margin: 14px 0;
+}
+.revision-list details, .revision-list fieldset {
+  padding: 12px;
+  min-width: 0;
+  border: 1px solid currentColor;
+  border-radius: 10px;
+  overflow-wrap: anywhere;
+}
+.revision-list summary {
+  cursor: pointer;
+}
+.revision-list summary small {
+  display: block;
+  margin: 4px 0;
+}
+.revision-links {
+  display: grid;
+  gap: 8px;
+  margin: 10px 0 18px;
+}
+
+

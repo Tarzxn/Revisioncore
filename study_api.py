@@ -59,7 +59,7 @@ def validate_workspace(value):
         'notes': {'id':80,'title':160,'subject':80,'board':80,'body':30000,'topic':160},
         'sessions': {'id':80,'title':160,'subject':80,'date':10,'time':5},
         'exams': {'id':80,'subject':80,'date':10,'board':80},
-        'attempts': {'id':80,'question':80,'topic':160,'subject':80,'answer':8000,'date':40,'course_id':12,'marker':80,'feedback':12000},
+        'attempts': {'id':80,'question':80,'topic':160,'subject':80,'answer':8000,'date':40,'course_id':12,'marker':80,'feedback':12000,'review_for':80,'study_day':10},
     }
     for key, schema in schemas.items():
         rows = value.get(key, [])
@@ -70,6 +70,9 @@ def validate_workspace(value):
             if not isinstance(row, dict):
                 raise ValueError('Invalid workspace record.')
             item = {field:str(row.get(field,'')).strip()[:limit] for field,limit in schema.items()}
+            if key == 'attempts' and item['study_day']:
+                try: datetime.date.fromisoformat(item['study_day'])
+                except ValueError: raise ValueError('Use a valid review date.')
             if key in ('sessions','exams'):
                 try: datetime.date.fromisoformat(item['date'])
                 except ValueError: raise ValueError('Use a valid study or exam date.')
@@ -95,6 +98,33 @@ def validate_workspace(value):
         if not isinstance(rows,list) or len(rows)>500:raise ValueError('Too many folders.')
         fields=('id','name') if key=='folders' else ('set_id','folder_id')
         result[key]=[{k:str(r.get(k,''))[:80] for k in fields} for r in rows if isinstance(r,dict)]
+    quizzes = value.get('personal_quizzes', [])
+    if not isinstance(quizzes, list) or len(quizzes) > 50:
+        raise ValueError('Save up to 50 personal quizzes.')
+    result['personal_quizzes'] = []
+    quiz_ids = set()
+    for quiz in quizzes:
+        if not isinstance(quiz, dict):
+            raise ValueError('Invalid personal quiz.')
+        fields = {key: quiz.get(key, '') for key in ('id', 'title', 'subject')}
+        if any(not isinstance(field, str) or len(field) > 80 for field in fields.values()):
+            raise ValueError('Invalid quiz details.')
+        fields = {key: field.strip() for key, field in fields.items()}
+        if not fields['id'] or not fields['title'] or fields['id'] in quiz_ids:
+            raise ValueError('Each quiz needs a unique ID and a title.')
+        items = quiz.get('items')
+        if not isinstance(items, list) or not 1 <= len(items) <= 20:
+            raise ValueError('Each quiz needs 1 to 20 questions.')
+        cleaned = []
+        for item in items:
+            if not isinstance(item, dict):
+                raise ValueError('Invalid quiz question.')
+            pair = {key: item.get(key) for key in ('question', 'answer')}
+            if any(not isinstance(text, str) or not text.strip() or len(text) > 600 for text in pair.values()):
+                raise ValueError('Provide a question and answer of up to 600 characters.')
+            cleaned.append({key: text.strip() for key, text in pair.items()})
+        quiz_ids.add(fields['id'])
+        result['personal_quizzes'].append(dict(fields, items=cleaned))
     result['courses_configured']=bool(value.get('courses_configured',False))
     return result
 
@@ -146,6 +176,37 @@ def register_study_routes(app, require_auth, current_username, student_record, s
         library=set(data.get('note_library_ids',[t['id'] for t in data['topics']]))
         topics=[t for t in data['topics'] if t['id'] in library and t['course_id']==course_id and (course_id!='0445' or t['track'] in ('Common',option))]
         return send_file(BytesIO(make_pdf(course,topics,True)),mimetype='application/pdf',as_attachment=True,download_name=course_id+'-revision-notes.pdf',max_age=0)
+
+    @app.post('/api/study/worksheet-text')
+    @require_auth
+    def worksheet_text():
+        import pymupdf
+
+        upload = request.files.get('worksheet')
+        if not upload:
+            return jsonify(error='Choose a PDF worksheet.'), 400
+        limit = 5 * 1024 * 1024
+        data = upload.stream.read(limit + 1)
+        if len(data) > limit or not data.startswith(b'%PDF-'):
+            return jsonify(error='Choose a PDF worksheet up to 5 MB.'), 400
+        try:
+            parts = []
+            length = 0
+            with pymupdf.open(stream=data, filetype='pdf') as document:
+                if document.needs_pass or len(document) > 30:
+                    return jsonify(error='Choose an unlocked PDF with up to 30 pages.'), 400
+                for page in document:
+                    text = page.get_text().strip()
+                    if text:
+                        parts.append(text)
+                        length += len(text) + 2
+                    if length > 30_000:
+                        break
+        except Exception:
+            return jsonify(error='This PDF could not be read.'), 400
+        if not parts:
+            return jsonify(error='No selectable text found. Paste the worksheet text instead.'), 400
+        return jsonify(text='\n\n'.join(parts)[:30_001])
 
     @app.post('/api/study/mark')
     @require_auth

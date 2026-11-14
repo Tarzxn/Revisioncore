@@ -67,3 +67,13 @@ Chromium checks with simulated APIs passed all 173 selected-course readers, sect
 All 326 PDFs were parsed for text and empty pages, including 1,655 pages across topic PDFs and subject books; no very short pages were found. All 175 primary-guide first pages were rendered. Detailed scene sheets and representative full-size PDF pages across all six subjects were inspected, and figure placement and scientific labelling were corrected after review.
 
 Before live release, install requirements and run `python -m unittest discover -s tests -v`, including the real Flask test. Verify two-account isolation, durable storage across restart and one real configured AI-marking request. No live account data was modified by authoring tests.
+
+## Daily revision, personal quizzes and past papers
+
+- Overview starts a daily session with flashcards, spaced retries and weak-topic practice. Exam dates influence priority. Completed sessions appear in the planner.
+- Exam Practice opens the Mistake Bank, saved personal quizzes and past-paper library. The Mistake Bank uses recent saved attempts and schedules reviews after 1, 3, 7, 14 and 30 days as retries succeed.
+- Revision Notes opens the exam-board checklist and notes-to-practice generator. The checklist tracks existing guides and distinguishes directly demonstrated topics from linked chapter practice. It does not audit each official specification statement.
+- Notes-to-practice generates editable definition and cloze questions locally from pasted notes and TXT, Markdown or PDF worksheets. Text PDFs are processed transiently by the Flask server. Scanned PDFs require pasted text.
+- The past-paper library goes directly to the original PMT category pages and paper indexes for 4MA1, 4BI1, 4CH1, 4PH1 and J277. Cambridge International supplies the 0445 papers and specimens. PMT question text and PDFs are not redistributed.
+
+This source ZIP excludes the legacy SQLite files, which contain account records and are unused by the Flask service. For an existing deployment, keep the separately configured account store and environment variables.
