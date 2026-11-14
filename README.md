@@ -77,3 +77,7 @@ Before live release, install requirements and run `python -m unittest discover -
 - The past-paper library goes directly to the original PMT category pages and paper indexes for 4MA1, 4BI1, 4CH1, 4PH1 and J277. Cambridge International supplies the 0445 papers and specimens. PMT question text and PDFs are not redistributed.
 
 This source ZIP excludes the legacy SQLite files, which contain account records and are unused by the Flask service. For an existing deployment, keep the separately configured account store and environment variables.
+
+## Pearson past-paper section
+
+Open **Past papers** to switch between topic indexes and chronologically sorted Pearson session searches for 4MA1, 4BI1, 4CH1 and 4PH1. The topic view offers 23 link PDFs, one per curriculum chapter. Check each session in Pearson for available papers and mark schemes. Exact question text is available through the original sources and Pearson examWizard for eligible centre accounts.

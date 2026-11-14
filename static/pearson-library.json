@@ -1,0 +1,886 @@
+{
+  "4MA1": {
+    "subject": "Mathematics A Higher",
+    "materials": "https://qualifications.pearson.com/en/qualifications/edexcel-international-gcses/international-gcse-mathematics-a-2016.coursematerials.html",
+    "archive": "https://qualifications.pearson.com/en/support/support-topics/exams/past-papers.html?Qualification-Family=International-GCSE&Qualification-Subject=Mathematics+A+%282016%29&Specification-Code=Pearson-UK%3ASpecification-Code%2Figcse16-mathsA%22+OR+category%3A%22Pearson-UK%3ASpecification-Code%2Figcse16-mathsa&Status=Pearson-UK%3AStatus%2FLive",
+    "chapters": [
+      {
+        "title": "Numbers & the Number System",
+        "guides": [
+          "Number Toolkit",
+          "Set Notation & Venn Diagrams",
+          "Prime Factors, HCF & LCM",
+          "Powers, Roots & Standard Form",
+          "Fractions",
+          "Percentages",
+          "Compound Interest & Depreciation",
+          "Fractions, Decimals & Percentages",
+          "Rounding, Estimation & Bounds",
+          "Surds",
+          "Using a Calculator",
+          "Ratio Toolkit",
+          "Ratio Problem Solving",
+          "Exchange Rates & Best Buys",
+          "Direct & Inverse Proportion"
+        ],
+        "file": "4MA1-01-topic-index.pdf",
+        "links": [
+          {
+            "title": "Number",
+            "url": "https://www.physicsandmathstutor.com/maths-revision/gcse-number/questions-edexcel-igcse/"
+          }
+        ]
+      },
+      {
+        "title": "Equations, Formulae & Identities",
+        "guides": [
+          "Algebra Toolkit",
+          "Algebraic Roots & Indices",
+          "Expanding Brackets",
+          "Factorising",
+          "Completing the Square",
+          "Algebraic Fractions",
+          "Rearranging Formulas",
+          "Algebraic Proof",
+          "Solving Linear Equations",
+          "Solving Quadratic Equations",
+          "Solving Inequalities",
+          "Simultaneous Equations",
+          "Forming & Solving Equations"
+        ],
+        "file": "4MA1-02-topic-index.pdf",
+        "links": [
+          {
+            "title": "Algebra",
+            "url": "https://www.physicsandmathstutor.com/maths-revision/gcse-algebra/questions-edexcel-igcse/"
+          },
+          {
+            "title": "Ratio, proportion and rates of change",
+            "url": "https://www.physicsandmathstutor.com/maths-revision/gcse-ratio-proportion-and-rates-of-change/questions-edexcel-igcse/"
+          }
+        ]
+      },
+      {
+        "title": "Sequences, Functions & Graphs",
+        "guides": [
+          "Sequences",
+          "Functions",
+          "Coordinate Geometry",
+          "Linear Graphs: y = mx + c",
+          "Graphs of Functions",
+          "Estimating Gradients",
+          "Real-Life Graphs",
+          "Graphing Inequalities",
+          "Transformations of Graphs",
+          "Differentiation"
+        ],
+        "file": "4MA1-03-topic-index.pdf",
+        "links": [
+          {
+            "title": "Algebra",
+            "url": "https://www.physicsandmathstutor.com/maths-revision/gcse-algebra/questions-edexcel-igcse/"
+          },
+          {
+            "title": "Ratio, proportion and rates of change",
+            "url": "https://www.physicsandmathstutor.com/maths-revision/gcse-ratio-proportion-and-rates-of-change/questions-edexcel-igcse/"
+          }
+        ]
+      },
+      {
+        "title": "Geometry & Trigonometry",
+        "guides": [
+          "Standard & Compound Units",
+          "Angles in Polygons & Parallel Lines",
+          "Bearings, Scale Drawing & Constructions",
+          "Circle Theorems",
+          "Area & Perimeter",
+          "Circles, Arcs & Sectors",
+          "Volume & Surface Area",
+          "Congruence, Similarity & Geometrical Proof",
+          "Area & Volume of Similar Shapes",
+          "Right-Angled Triangles: Pythagoras & Trigonometry",
+          "Sine, Cosine Rule & Area of Triangles",
+          "3D Pythagoras & Trigonometry"
+        ],
+        "file": "4MA1-04-topic-index.pdf",
+        "links": [
+          {
+            "title": "Geometry and measures",
+            "url": "https://www.physicsandmathstutor.com/maths-revision/gcse-geometry-and-measures/questions-edexcel-igcse/"
+          }
+        ]
+      },
+      {
+        "title": "Vectors & Transformation Geometry",
+        "guides": [
+          "Vectors",
+          "Transformations"
+        ],
+        "file": "4MA1-05-topic-index.pdf",
+        "links": [
+          {
+            "title": "Geometry and measures",
+            "url": "https://www.physicsandmathstutor.com/maths-revision/gcse-geometry-and-measures/questions-edexcel-igcse/"
+          }
+        ]
+      },
+      {
+        "title": "Statistics & Probability",
+        "guides": [
+          "Statistics Toolkit",
+          "Histograms",
+          "Cumulative Frequency Diagrams",
+          "Probability Toolkit",
+          "Probability Diagrams: Venn & Tree Diagrams",
+          "Combined & Conditional Probability"
+        ],
+        "file": "4MA1-06-topic-index.pdf",
+        "links": [
+          {
+            "title": "Probability",
+            "url": "https://www.physicsandmathstutor.com/maths-revision/gcse-probability/questions-edexcel-igcse/"
+          },
+          {
+            "title": "Statistics",
+            "url": "https://www.physicsandmathstutor.com/maths-revision/gcse-statistics/questions-edexcel-igcse/"
+          }
+        ]
+      }
+    ],
+    "years": [
+      {
+        "year": 2026,
+        "sessions": [
+          {
+            "name": "June 2026",
+            "url": "https://qualifications.pearson.com/en/support/support-topics/exams/past-papers.html?Exam-Series=June-2026&Qualification-Family=International-GCSE&Qualification-Subject=Mathematics+A+%282016%29&Specification-Code=Pearson-UK%3ASpecification-Code%2Figcse16-mathsA%22+OR+category%3A%22Pearson-UK%3ASpecification-Code%2Figcse16-mathsa&Status=Pearson-UK%3AStatus%2FLive"
+          }
+        ]
+      },
+      {
+        "year": 2025,
+        "sessions": [
+          {
+            "name": "November 2025",
+            "url": "https://qualifications.pearson.com/en/support/support-topics/exams/past-papers.html?Exam-Series=November-2025&Qualification-Family=International-GCSE&Qualification-Subject=Mathematics+A+%282016%29&Specification-Code=Pearson-UK%3ASpecification-Code%2Figcse16-mathsA%22+OR+category%3A%22Pearson-UK%3ASpecification-Code%2Figcse16-mathsa&Status=Pearson-UK%3AStatus%2FLive"
+          },
+          {
+            "name": "June 2025",
+            "url": "https://qualifications.pearson.com/en/support/support-topics/exams/past-papers.html?Exam-Series=June-2025&Qualification-Family=International-GCSE&Qualification-Subject=Mathematics+A+%282016%29&Specification-Code=Pearson-UK%3ASpecification-Code%2Figcse16-mathsA%22+OR+category%3A%22Pearson-UK%3ASpecification-Code%2Figcse16-mathsa&Status=Pearson-UK%3AStatus%2FLive"
+          }
+        ]
+      },
+      {
+        "year": 2024,
+        "sessions": [
+          {
+            "name": "November 2024",
+            "url": "https://qualifications.pearson.com/en/support/support-topics/exams/past-papers.html?Exam-Series=November-2024&Qualification-Family=International-GCSE&Qualification-Subject=Mathematics+A+%282016%29&Specification-Code=Pearson-UK%3ASpecification-Code%2Figcse16-mathsA%22+OR+category%3A%22Pearson-UK%3ASpecification-Code%2Figcse16-mathsa&Status=Pearson-UK%3AStatus%2FLive"
+          },
+          {
+            "name": "June 2024",
+            "url": "https://qualifications.pearson.com/en/support/support-topics/exams/past-papers.html?Exam-Series=June-2024&Qualification-Family=International-GCSE&Qualification-Subject=Mathematics+A+%282016%29&Specification-Code=Pearson-UK%3ASpecification-Code%2Figcse16-mathsA%22+OR+category%3A%22Pearson-UK%3ASpecification-Code%2Figcse16-mathsa&Status=Pearson-UK%3AStatus%2FLive"
+          }
+        ]
+      },
+      {
+        "year": 2023,
+        "sessions": [
+          {
+            "name": "November 2023",
+            "url": "https://qualifications.pearson.com/en/support/support-topics/exams/past-papers.html?Exam-Series=November-2023&Qualification-Family=International-GCSE&Qualification-Subject=Mathematics+A+%282016%29&Specification-Code=Pearson-UK%3ASpecification-Code%2Figcse16-mathsA%22+OR+category%3A%22Pearson-UK%3ASpecification-Code%2Figcse16-mathsa&Status=Pearson-UK%3AStatus%2FLive"
+          },
+          {
+            "name": "June 2023",
+            "url": "https://qualifications.pearson.com/en/support/support-topics/exams/past-papers.html?Exam-Series=June-2023&Qualification-Family=International-GCSE&Qualification-Subject=Mathematics+A+%282016%29&Specification-Code=Pearson-UK%3ASpecification-Code%2Figcse16-mathsA%22+OR+category%3A%22Pearson-UK%3ASpecification-Code%2Figcse16-mathsa&Status=Pearson-UK%3AStatus%2FLive"
+          },
+          {
+            "name": "January 2023",
+            "url": "https://qualifications.pearson.com/en/support/support-topics/exams/past-papers.html?Exam-Series=January-2023&Qualification-Family=International-GCSE&Qualification-Subject=Mathematics+A+%282016%29&Specification-Code=Pearson-UK%3ASpecification-Code%2Figcse16-mathsA%22+OR+category%3A%22Pearson-UK%3ASpecification-Code%2Figcse16-mathsa&Status=Pearson-UK%3AStatus%2FLive"
+          }
+        ]
+      },
+      {
+        "year": 2022,
+        "sessions": [
+          {
+            "name": "June 2022",
+            "url": "https://qualifications.pearson.com/en/support/support-topics/exams/past-papers.html?Exam-Series=June-2022&Qualification-Family=International-GCSE&Qualification-Subject=Mathematics+A+%282016%29&Specification-Code=Pearson-UK%3ASpecification-Code%2Figcse16-mathsA%22+OR+category%3A%22Pearson-UK%3ASpecification-Code%2Figcse16-mathsa&Status=Pearson-UK%3AStatus%2FLive"
+          },
+          {
+            "name": "January 2022",
+            "url": "https://qualifications.pearson.com/en/support/support-topics/exams/past-papers.html?Exam-Series=January-2022&Qualification-Family=International-GCSE&Qualification-Subject=Mathematics+A+%282016%29&Specification-Code=Pearson-UK%3ASpecification-Code%2Figcse16-mathsA%22+OR+category%3A%22Pearson-UK%3ASpecification-Code%2Figcse16-mathsa&Status=Pearson-UK%3AStatus%2FLive"
+          }
+        ]
+      },
+      {
+        "year": 2021,
+        "sessions": [
+          {
+            "name": "November 2021",
+            "url": "https://qualifications.pearson.com/en/support/support-topics/exams/past-papers.html?Exam-Series=November-2021&Qualification-Family=International-GCSE&Qualification-Subject=Mathematics+A+%282016%29&Specification-Code=Pearson-UK%3ASpecification-Code%2Figcse16-mathsA%22+OR+category%3A%22Pearson-UK%3ASpecification-Code%2Figcse16-mathsa&Status=Pearson-UK%3AStatus%2FLive"
+          },
+          {
+            "name": "June 2021",
+            "url": "https://qualifications.pearson.com/en/support/support-topics/exams/past-papers.html?Exam-Series=June-2021&Qualification-Family=International-GCSE&Qualification-Subject=Mathematics+A+%282016%29&Specification-Code=Pearson-UK%3ASpecification-Code%2Figcse16-mathsA%22+OR+category%3A%22Pearson-UK%3ASpecification-Code%2Figcse16-mathsa&Status=Pearson-UK%3AStatus%2FLive"
+          },
+          {
+            "name": "January 2021",
+            "url": "https://qualifications.pearson.com/en/support/support-topics/exams/past-papers.html?Exam-Series=January-2021&Qualification-Family=International-GCSE&Qualification-Subject=Mathematics+A+%282016%29&Specification-Code=Pearson-UK%3ASpecification-Code%2Figcse16-mathsA%22+OR+category%3A%22Pearson-UK%3ASpecification-Code%2Figcse16-mathsa&Status=Pearson-UK%3AStatus%2FLive"
+          }
+        ]
+      },
+      {
+        "year": 2020,
+        "sessions": [
+          {
+            "name": "November 2020",
+            "url": "https://qualifications.pearson.com/en/support/support-topics/exams/past-papers.html?Exam-Series=November-2020&Qualification-Family=International-GCSE&Qualification-Subject=Mathematics+A+%282016%29&Specification-Code=Pearson-UK%3ASpecification-Code%2Figcse16-mathsA%22+OR+category%3A%22Pearson-UK%3ASpecification-Code%2Figcse16-mathsa&Status=Pearson-UK%3AStatus%2FLive"
+          },
+          {
+            "name": "January 2020",
+            "url": "https://qualifications.pearson.com/en/support/support-topics/exams/past-papers.html?Exam-Series=January-2020&Qualification-Family=International-GCSE&Qualification-Subject=Mathematics+A+%282016%29&Specification-Code=Pearson-UK%3ASpecification-Code%2Figcse16-mathsA%22+OR+category%3A%22Pearson-UK%3ASpecification-Code%2Figcse16-mathsa&Status=Pearson-UK%3AStatus%2FLive"
+          }
+        ]
+      },
+      {
+        "year": 2019,
+        "sessions": [
+          {
+            "name": "June 2019",
+            "url": "https://qualifications.pearson.com/en/support/support-topics/exams/past-papers.html?Exam-Series=June-2019&Qualification-Family=International-GCSE&Qualification-Subject=Mathematics+A+%282016%29&Specification-Code=Pearson-UK%3ASpecification-Code%2Figcse16-mathsA%22+OR+category%3A%22Pearson-UK%3ASpecification-Code%2Figcse16-mathsa&Status=Pearson-UK%3AStatus%2FLive"
+          },
+          {
+            "name": "January 2019",
+            "url": "https://qualifications.pearson.com/en/support/support-topics/exams/past-papers.html?Exam-Series=January-2019&Qualification-Family=International-GCSE&Qualification-Subject=Mathematics+A+%282016%29&Specification-Code=Pearson-UK%3ASpecification-Code%2Figcse16-mathsA%22+OR+category%3A%22Pearson-UK%3ASpecification-Code%2Figcse16-mathsa&Status=Pearson-UK%3AStatus%2FLive"
+          }
+        ]
+      },
+      {
+        "year": 2018,
+        "sessions": [
+          {
+            "name": "June 2018",
+            "url": "https://qualifications.pearson.com/en/support/support-topics/exams/past-papers.html?Exam-Series=June-2018&Qualification-Family=International-GCSE&Qualification-Subject=Mathematics+A+%282016%29&Specification-Code=Pearson-UK%3ASpecification-Code%2Figcse16-mathsA%22+OR+category%3A%22Pearson-UK%3ASpecification-Code%2Figcse16-mathsa&Status=Pearson-UK%3AStatus%2FLive"
+          }
+        ]
+      }
+    ]
+  },
+  "4BI1": {
+    "subject": "Biology",
+    "materials": "https://qualifications.pearson.com/en/qualifications/edexcel-international-gcses/international-gcse-biology-2017.coursematerials.html",
+    "archive": "https://qualifications.pearson.com/en/support/support-topics/exams/past-papers.html?Qualification-Family=International-GCSE&Qualification-Subject=Biology+%282017%29&Specification-Code=Pearson-UK%3ASpecification-Code%2Figcse17-biology&Status=Pearson-UK%3AStatus%2FLive",
+    "chapters": [
+      {
+        "title": "The Nature & Variety of Living Organisms",
+        "guides": [
+          "Characteristics of Living Organisms"
+        ],
+        "file": "4BI1-01-topic-index.pdf",
+        "links": [
+          {
+            "title": "Nature and variety of living organisms",
+            "url": "https://www.physicsandmathstutor.com/biology-revision/igcse-edexcel/nature-and-variety-of-living-organisms/"
+          }
+        ]
+      },
+      {
+        "title": "Structure & Functions in Living Organisms",
+        "guides": [
+          "Levels of Organisation",
+          "Cell Structure",
+          "Biological Molecules",
+          "Movement of Substances Into & Out of Cells",
+          "Nutrition",
+          "Respiration",
+          "Gas Exchange",
+          "Transport Systems",
+          "Excretion",
+          "Co-ordination & Response"
+        ],
+        "file": "4BI1-02-topic-index.pdf",
+        "links": [
+          {
+            "title": "Structures and functions in living organisms",
+            "url": "https://www.physicsandmathstutor.com/biology-revision/igcse-edexcel/structures-and-functions-in-living-organisms/"
+          }
+        ]
+      },
+      {
+        "title": "Reproduction & Inheritance",
+        "guides": [
+          "Reproduction",
+          "Inheritance"
+        ],
+        "file": "4BI1-03-topic-index.pdf",
+        "links": [
+          {
+            "title": "Reproduction and inheritance",
+            "url": "https://www.physicsandmathstutor.com/biology-revision/igcse-edexcel/reproduction-and-inheritance/"
+          }
+        ]
+      },
+      {
+        "title": "Ecology & the Environment",
+        "guides": [
+          "The Organism in the Environment",
+          "Feeding Relationships",
+          "Cycles within Ecosystems",
+          "Human Influences on the Environment"
+        ],
+        "file": "4BI1-04-topic-index.pdf",
+        "links": [
+          {
+            "title": "Ecology and the environment",
+            "url": "https://www.physicsandmathstutor.com/biology-revision/igcse-edexcel/ecology-and-environment/"
+          }
+        ]
+      },
+      {
+        "title": "Use of Biological Resources",
+        "guides": [
+          "Food Production",
+          "Selective Breeding",
+          "Genetic Modification (Genetic Engineering)",
+          "Cloning"
+        ],
+        "file": "4BI1-05-topic-index.pdf",
+        "links": [
+          {
+            "title": "Use of biological resources",
+            "url": "https://www.physicsandmathstutor.com/biology-revision/igcse-edexcel/use-of-biological-resources/"
+          }
+        ]
+      }
+    ],
+    "years": [
+      {
+        "year": 2026,
+        "sessions": [
+          {
+            "name": "June 2026",
+            "url": "https://qualifications.pearson.com/en/support/support-topics/exams/past-papers.html?Exam-Series=June-2026&Qualification-Family=International-GCSE&Qualification-Subject=Biology+%282017%29&Specification-Code=Pearson-UK%3ASpecification-Code%2Figcse17-biology&Status=Pearson-UK%3AStatus%2FLive"
+          }
+        ]
+      },
+      {
+        "year": 2025,
+        "sessions": [
+          {
+            "name": "November 2025",
+            "url": "https://qualifications.pearson.com/en/support/support-topics/exams/past-papers.html?Exam-Series=November-2025&Qualification-Family=International-GCSE&Qualification-Subject=Biology+%282017%29&Specification-Code=Pearson-UK%3ASpecification-Code%2Figcse17-biology&Status=Pearson-UK%3AStatus%2FLive"
+          },
+          {
+            "name": "June 2025",
+            "url": "https://qualifications.pearson.com/en/support/support-topics/exams/past-papers.html?Exam-Series=June-2025&Qualification-Family=International-GCSE&Qualification-Subject=Biology+%282017%29&Specification-Code=Pearson-UK%3ASpecification-Code%2Figcse17-biology&Status=Pearson-UK%3AStatus%2FLive"
+          }
+        ]
+      },
+      {
+        "year": 2024,
+        "sessions": [
+          {
+            "name": "November 2024",
+            "url": "https://qualifications.pearson.com/en/support/support-topics/exams/past-papers.html?Exam-Series=November-2024&Qualification-Family=International-GCSE&Qualification-Subject=Biology+%282017%29&Specification-Code=Pearson-UK%3ASpecification-Code%2Figcse17-biology&Status=Pearson-UK%3AStatus%2FLive"
+          },
+          {
+            "name": "June 2024",
+            "url": "https://qualifications.pearson.com/en/support/support-topics/exams/past-papers.html?Exam-Series=June-2024&Qualification-Family=International-GCSE&Qualification-Subject=Biology+%282017%29&Specification-Code=Pearson-UK%3ASpecification-Code%2Figcse17-biology&Status=Pearson-UK%3AStatus%2FLive"
+          }
+        ]
+      },
+      {
+        "year": 2023,
+        "sessions": [
+          {
+            "name": "November 2023",
+            "url": "https://qualifications.pearson.com/en/support/support-topics/exams/past-papers.html?Exam-Series=November-2023&Qualification-Family=International-GCSE&Qualification-Subject=Biology+%282017%29&Specification-Code=Pearson-UK%3ASpecification-Code%2Figcse17-biology&Status=Pearson-UK%3AStatus%2FLive"
+          },
+          {
+            "name": "June 2023",
+            "url": "https://qualifications.pearson.com/en/support/support-topics/exams/past-papers.html?Exam-Series=June-2023&Qualification-Family=International-GCSE&Qualification-Subject=Biology+%282017%29&Specification-Code=Pearson-UK%3ASpecification-Code%2Figcse17-biology&Status=Pearson-UK%3AStatus%2FLive"
+          },
+          {
+            "name": "January 2023",
+            "url": "https://qualifications.pearson.com/en/support/support-topics/exams/past-papers.html?Exam-Series=January-2023&Qualification-Family=International-GCSE&Qualification-Subject=Biology+%282017%29&Specification-Code=Pearson-UK%3ASpecification-Code%2Figcse17-biology&Status=Pearson-UK%3AStatus%2FLive"
+          }
+        ]
+      },
+      {
+        "year": 2022,
+        "sessions": [
+          {
+            "name": "June 2022",
+            "url": "https://qualifications.pearson.com/en/support/support-topics/exams/past-papers.html?Exam-Series=June-2022&Qualification-Family=International-GCSE&Qualification-Subject=Biology+%282017%29&Specification-Code=Pearson-UK%3ASpecification-Code%2Figcse17-biology&Status=Pearson-UK%3AStatus%2FLive"
+          },
+          {
+            "name": "January 2022",
+            "url": "https://qualifications.pearson.com/en/support/support-topics/exams/past-papers.html?Exam-Series=January-2022&Qualification-Family=International-GCSE&Qualification-Subject=Biology+%282017%29&Specification-Code=Pearson-UK%3ASpecification-Code%2Figcse17-biology&Status=Pearson-UK%3AStatus%2FLive"
+          }
+        ]
+      },
+      {
+        "year": 2021,
+        "sessions": [
+          {
+            "name": "November 2021",
+            "url": "https://qualifications.pearson.com/en/support/support-topics/exams/past-papers.html?Exam-Series=November-2021&Qualification-Family=International-GCSE&Qualification-Subject=Biology+%282017%29&Specification-Code=Pearson-UK%3ASpecification-Code%2Figcse17-biology&Status=Pearson-UK%3AStatus%2FLive"
+          },
+          {
+            "name": "June 2021",
+            "url": "https://qualifications.pearson.com/en/support/support-topics/exams/past-papers.html?Exam-Series=June-2021&Qualification-Family=International-GCSE&Qualification-Subject=Biology+%282017%29&Specification-Code=Pearson-UK%3ASpecification-Code%2Figcse17-biology&Status=Pearson-UK%3AStatus%2FLive"
+          },
+          {
+            "name": "January 2021",
+            "url": "https://qualifications.pearson.com/en/support/support-topics/exams/past-papers.html?Exam-Series=January-2021&Qualification-Family=International-GCSE&Qualification-Subject=Biology+%282017%29&Specification-Code=Pearson-UK%3ASpecification-Code%2Figcse17-biology&Status=Pearson-UK%3AStatus%2FLive"
+          }
+        ]
+      },
+      {
+        "year": 2020,
+        "sessions": [
+          {
+            "name": "November 2020",
+            "url": "https://qualifications.pearson.com/en/support/support-topics/exams/past-papers.html?Exam-Series=November-2020&Qualification-Family=International-GCSE&Qualification-Subject=Biology+%282017%29&Specification-Code=Pearson-UK%3ASpecification-Code%2Figcse17-biology&Status=Pearson-UK%3AStatus%2FLive"
+          },
+          {
+            "name": "January 2020",
+            "url": "https://qualifications.pearson.com/en/support/support-topics/exams/past-papers.html?Exam-Series=January-2020&Qualification-Family=International-GCSE&Qualification-Subject=Biology+%282017%29&Specification-Code=Pearson-UK%3ASpecification-Code%2Figcse17-biology&Status=Pearson-UK%3AStatus%2FLive"
+          }
+        ]
+      },
+      {
+        "year": 2019,
+        "sessions": [
+          {
+            "name": "June 2019",
+            "url": "https://qualifications.pearson.com/en/support/support-topics/exams/past-papers.html?Exam-Series=June-2019&Qualification-Family=International-GCSE&Qualification-Subject=Biology+%282017%29&Specification-Code=Pearson-UK%3ASpecification-Code%2Figcse17-biology&Status=Pearson-UK%3AStatus%2FLive"
+          }
+        ]
+      }
+    ]
+  },
+  "4CH1": {
+    "subject": "Chemistry",
+    "materials": "https://qualifications.pearson.com/en/qualifications/edexcel-international-gcses/international-gcse-chemistry-2017.coursematerials.html",
+    "archive": "https://qualifications.pearson.com/en/support/support-topics/exams/past-papers.html?Qualification-Family=International-GCSE&Qualification-Subject=Chemistry+%282017%29&Specification-Code=Pearson-UK%3ASpecification-Code%2Figcse17-chemistry&Status=Pearson-UK%3AStatus%2FLive",
+    "chapters": [
+      {
+        "title": "Principles of Chemistry",
+        "guides": [
+          "States of Matter",
+          "Elements, Compounds or Mixtures",
+          "Atomic Structure",
+          "The Periodic Table",
+          "Chemical Formulae, Equations, Calculations",
+          "Ionic Bonding",
+          "Covalent Bonding",
+          "Metallic Bonding",
+          "Electrolysis"
+        ],
+        "file": "4CH1-01-topic-index.pdf",
+        "links": [
+          {
+            "title": "Principles of chemistry",
+            "url": "https://www.physicsandmathstutor.com/chemistry-revision/igcse-edexcel/principles-of-chemistry/"
+          }
+        ]
+      },
+      {
+        "title": "Inorganic Chemistry",
+        "guides": [
+          "Group 1",
+          "Group 7",
+          "Gases in the Atmosphere",
+          "Reactivity Series",
+          "Extraction & Uses of Metals",
+          "Acids, Alkalis & Titrations",
+          "Acids, Bases & Salt Preparations",
+          "Chemical Tests"
+        ],
+        "file": "4CH1-02-topic-index.pdf",
+        "links": [
+          {
+            "title": "Inorganic chemistry",
+            "url": "https://www.physicsandmathstutor.com/chemistry-revision/igcse-edexcel/inorganic-chemistry/"
+          }
+        ]
+      },
+      {
+        "title": "Physical Chemistry",
+        "guides": [
+          "Energetics",
+          "Rates of Reaction",
+          "Reversible Reactions & Equilibria"
+        ],
+        "file": "4CH1-03-topic-index.pdf",
+        "links": [
+          {
+            "title": "Physical chemistry",
+            "url": "https://www.physicsandmathstutor.com/chemistry-revision/igcse-edexcel/physical-chemistry/"
+          }
+        ]
+      },
+      {
+        "title": "Organic Chemistry",
+        "guides": [
+          "Introduction",
+          "Crude Oil",
+          "Alkanes",
+          "Alkenes",
+          "Alcohols",
+          "Carboxylic Acids",
+          "Esters",
+          "Synthetic Polymers"
+        ],
+        "file": "4CH1-04-topic-index.pdf",
+        "links": [
+          {
+            "title": "Organic chemistry",
+            "url": "https://www.physicsandmathstutor.com/chemistry-revision/igcse-edexcel/organic-chemistry/"
+          }
+        ]
+      }
+    ],
+    "years": [
+      {
+        "year": 2026,
+        "sessions": [
+          {
+            "name": "June 2026",
+            "url": "https://qualifications.pearson.com/en/support/support-topics/exams/past-papers.html?Exam-Series=June-2026&Qualification-Family=International-GCSE&Qualification-Subject=Chemistry+%282017%29&Specification-Code=Pearson-UK%3ASpecification-Code%2Figcse17-chemistry&Status=Pearson-UK%3AStatus%2FLive"
+          }
+        ]
+      },
+      {
+        "year": 2025,
+        "sessions": [
+          {
+            "name": "November 2025",
+            "url": "https://qualifications.pearson.com/en/support/support-topics/exams/past-papers.html?Exam-Series=November-2025&Qualification-Family=International-GCSE&Qualification-Subject=Chemistry+%282017%29&Specification-Code=Pearson-UK%3ASpecification-Code%2Figcse17-chemistry&Status=Pearson-UK%3AStatus%2FLive"
+          },
+          {
+            "name": "June 2025",
+            "url": "https://qualifications.pearson.com/en/support/support-topics/exams/past-papers.html?Exam-Series=June-2025&Qualification-Family=International-GCSE&Qualification-Subject=Chemistry+%282017%29&Specification-Code=Pearson-UK%3ASpecification-Code%2Figcse17-chemistry&Status=Pearson-UK%3AStatus%2FLive"
+          }
+        ]
+      },
+      {
+        "year": 2024,
+        "sessions": [
+          {
+            "name": "November 2024",
+            "url": "https://qualifications.pearson.com/en/support/support-topics/exams/past-papers.html?Exam-Series=November-2024&Qualification-Family=International-GCSE&Qualification-Subject=Chemistry+%282017%29&Specification-Code=Pearson-UK%3ASpecification-Code%2Figcse17-chemistry&Status=Pearson-UK%3AStatus%2FLive"
+          },
+          {
+            "name": "June 2024",
+            "url": "https://qualifications.pearson.com/en/support/support-topics/exams/past-papers.html?Exam-Series=June-2024&Qualification-Family=International-GCSE&Qualification-Subject=Chemistry+%282017%29&Specification-Code=Pearson-UK%3ASpecification-Code%2Figcse17-chemistry&Status=Pearson-UK%3AStatus%2FLive"
+          }
+        ]
+      },
+      {
+        "year": 2023,
+        "sessions": [
+          {
+            "name": "November 2023",
+            "url": "https://qualifications.pearson.com/en/support/support-topics/exams/past-papers.html?Exam-Series=November-2023&Qualification-Family=International-GCSE&Qualification-Subject=Chemistry+%282017%29&Specification-Code=Pearson-UK%3ASpecification-Code%2Figcse17-chemistry&Status=Pearson-UK%3AStatus%2FLive"
+          },
+          {
+            "name": "June 2023",
+            "url": "https://qualifications.pearson.com/en/support/support-topics/exams/past-papers.html?Exam-Series=June-2023&Qualification-Family=International-GCSE&Qualification-Subject=Chemistry+%282017%29&Specification-Code=Pearson-UK%3ASpecification-Code%2Figcse17-chemistry&Status=Pearson-UK%3AStatus%2FLive"
+          },
+          {
+            "name": "January 2023",
+            "url": "https://qualifications.pearson.com/en/support/support-topics/exams/past-papers.html?Exam-Series=January-2023&Qualification-Family=International-GCSE&Qualification-Subject=Chemistry+%282017%29&Specification-Code=Pearson-UK%3ASpecification-Code%2Figcse17-chemistry&Status=Pearson-UK%3AStatus%2FLive"
+          }
+        ]
+      },
+      {
+        "year": 2022,
+        "sessions": [
+          {
+            "name": "June 2022",
+            "url": "https://qualifications.pearson.com/en/support/support-topics/exams/past-papers.html?Exam-Series=June-2022&Qualification-Family=International-GCSE&Qualification-Subject=Chemistry+%282017%29&Specification-Code=Pearson-UK%3ASpecification-Code%2Figcse17-chemistry&Status=Pearson-UK%3AStatus%2FLive"
+          },
+          {
+            "name": "January 2022",
+            "url": "https://qualifications.pearson.com/en/support/support-topics/exams/past-papers.html?Exam-Series=January-2022&Qualification-Family=International-GCSE&Qualification-Subject=Chemistry+%282017%29&Specification-Code=Pearson-UK%3ASpecification-Code%2Figcse17-chemistry&Status=Pearson-UK%3AStatus%2FLive"
+          }
+        ]
+      },
+      {
+        "year": 2021,
+        "sessions": [
+          {
+            "name": "November 2021",
+            "url": "https://qualifications.pearson.com/en/support/support-topics/exams/past-papers.html?Exam-Series=November-2021&Qualification-Family=International-GCSE&Qualification-Subject=Chemistry+%282017%29&Specification-Code=Pearson-UK%3ASpecification-Code%2Figcse17-chemistry&Status=Pearson-UK%3AStatus%2FLive"
+          },
+          {
+            "name": "June 2021",
+            "url": "https://qualifications.pearson.com/en/support/support-topics/exams/past-papers.html?Exam-Series=June-2021&Qualification-Family=International-GCSE&Qualification-Subject=Chemistry+%282017%29&Specification-Code=Pearson-UK%3ASpecification-Code%2Figcse17-chemistry&Status=Pearson-UK%3AStatus%2FLive"
+          },
+          {
+            "name": "January 2021",
+            "url": "https://qualifications.pearson.com/en/support/support-topics/exams/past-papers.html?Exam-Series=January-2021&Qualification-Family=International-GCSE&Qualification-Subject=Chemistry+%282017%29&Specification-Code=Pearson-UK%3ASpecification-Code%2Figcse17-chemistry&Status=Pearson-UK%3AStatus%2FLive"
+          }
+        ]
+      },
+      {
+        "year": 2020,
+        "sessions": [
+          {
+            "name": "November 2020",
+            "url": "https://qualifications.pearson.com/en/support/support-topics/exams/past-papers.html?Exam-Series=November-2020&Qualification-Family=International-GCSE&Qualification-Subject=Chemistry+%282017%29&Specification-Code=Pearson-UK%3ASpecification-Code%2Figcse17-chemistry&Status=Pearson-UK%3AStatus%2FLive"
+          },
+          {
+            "name": "January 2020",
+            "url": "https://qualifications.pearson.com/en/support/support-topics/exams/past-papers.html?Exam-Series=January-2020&Qualification-Family=International-GCSE&Qualification-Subject=Chemistry+%282017%29&Specification-Code=Pearson-UK%3ASpecification-Code%2Figcse17-chemistry&Status=Pearson-UK%3AStatus%2FLive"
+          }
+        ]
+      },
+      {
+        "year": 2019,
+        "sessions": [
+          {
+            "name": "June 2019",
+            "url": "https://qualifications.pearson.com/en/support/support-topics/exams/past-papers.html?Exam-Series=June-2019&Qualification-Family=International-GCSE&Qualification-Subject=Chemistry+%282017%29&Specification-Code=Pearson-UK%3ASpecification-Code%2Figcse17-chemistry&Status=Pearson-UK%3AStatus%2FLive"
+          }
+        ]
+      }
+    ]
+  },
+  "4PH1": {
+    "subject": "Physics",
+    "materials": "https://qualifications.pearson.com/en/qualifications/edexcel-international-gcses/international-gcse-physics-2017.coursematerials.html",
+    "archive": "https://qualifications.pearson.com/en/support/support-topics/exams/past-papers.html?Qualification-Family=International-GCSE&Qualification-Subject=Physics+%282017%29&Specification-Code=Pearson-UK%3ASpecification-Code%2Figcse17-physics&Status=Pearson-UK%3AStatus%2FLive",
+    "chapters": [
+      {
+        "title": "Forces & Motion",
+        "guides": [
+          "Movement & Position",
+          "Forces, Movement & Changing Shape",
+          "Momentum",
+          "Moments"
+        ],
+        "file": "4PH1-01-topic-index.pdf",
+        "links": [
+          {
+            "title": "Forces and motion",
+            "url": "https://www.physicsandmathstutor.com/physics-revision/igcse-edexcel/forces-and-motion/"
+          }
+        ]
+      },
+      {
+        "title": "Electricity",
+        "guides": [
+          "Current, Potential Difference & Resistance",
+          "Components in Series & Parallel Circuits",
+          "Electrical Power & Mains Electricity",
+          "Static Electricity"
+        ],
+        "file": "4PH1-02-topic-index.pdf",
+        "links": [
+          {
+            "title": "Electricity",
+            "url": "https://www.physicsandmathstutor.com/physics-revision/igcse-edexcel/electricity/"
+          }
+        ]
+      },
+      {
+        "title": "Waves",
+        "guides": [
+          "Waves & The Electromagnetic Spectrum",
+          "Reflection & Refraction",
+          "Sound"
+        ],
+        "file": "4PH1-03-topic-index.pdf",
+        "links": [
+          {
+            "title": "Waves",
+            "url": "https://www.physicsandmathstutor.com/physics-revision/igcse-edexcel/waves/"
+          }
+        ]
+      },
+      {
+        "title": "Energy Resources & Energy Transfers",
+        "guides": [
+          "Energy Stores & Transfers",
+          "Work, Power & Energy Resources"
+        ],
+        "file": "4PH1-04-topic-index.pdf",
+        "links": [
+          {
+            "title": "Energy resources and transfers",
+            "url": "https://www.physicsandmathstutor.com/physics-revision/igcse-edexcel/energy-resources-and-transfers/"
+          }
+        ]
+      },
+      {
+        "title": "Solids, Liquids & Gases",
+        "guides": [
+          "Density & Pressure",
+          "Changes of State",
+          "Ideal Gases"
+        ],
+        "file": "4PH1-05-topic-index.pdf",
+        "links": [
+          {
+            "title": "Solids, liquids and gases",
+            "url": "https://www.physicsandmathstutor.com/physics-revision/igcse-edexcel/solids-liquids-gases/"
+          }
+        ]
+      },
+      {
+        "title": "Magnetism & Electromagnetism",
+        "guides": [
+          "Magnetism & Electromagnetism",
+          "Electromagnetic Induction"
+        ],
+        "file": "4PH1-06-topic-index.pdf",
+        "links": [
+          {
+            "title": "Magnetism and electromagnetism",
+            "url": "https://www.physicsandmathstutor.com/physics-revision/igcse-edexcel/magnetism-and-electromagnetism/"
+          }
+        ]
+      },
+      {
+        "title": "Radioactivity & Particles",
+        "guides": [
+          "Properties of Radiation",
+          "Radioactivity, Uses & Dangers",
+          "Fission & Fusion"
+        ],
+        "file": "4PH1-07-topic-index.pdf",
+        "links": [
+          {
+            "title": "Radioactivity and particles",
+            "url": "https://www.physicsandmathstutor.com/physics-revision/igcse-edexcel/radioactivity-and-particles/"
+          }
+        ]
+      },
+      {
+        "title": "Astrophysics",
+        "guides": [
+          "Motion in the Universe",
+          "Stellar Evolution",
+          "Cosmology"
+        ],
+        "file": "4PH1-08-topic-index.pdf",
+        "links": [
+          {
+            "title": "Astrophysics",
+            "url": "https://www.physicsandmathstutor.com/physics-revision/igcse-edexcel/astrophysics/"
+          }
+        ]
+      }
+    ],
+    "years": [
+      {
+        "year": 2026,
+        "sessions": [
+          {
+            "name": "June 2026",
+            "url": "https://qualifications.pearson.com/en/support/support-topics/exams/past-papers.html?Exam-Series=June-2026&Qualification-Family=International-GCSE&Qualification-Subject=Physics+%282017%29&Specification-Code=Pearson-UK%3ASpecification-Code%2Figcse17-physics&Status=Pearson-UK%3AStatus%2FLive"
+          }
+        ]
+      },
+      {
+        "year": 2025,
+        "sessions": [
+          {
+            "name": "November 2025",
+            "url": "https://qualifications.pearson.com/en/support/support-topics/exams/past-papers.html?Exam-Series=November-2025&Qualification-Family=International-GCSE&Qualification-Subject=Physics+%282017%29&Specification-Code=Pearson-UK%3ASpecification-Code%2Figcse17-physics&Status=Pearson-UK%3AStatus%2FLive"
+          },
+          {
+            "name": "June 2025",
+            "url": "https://qualifications.pearson.com/en/support/support-topics/exams/past-papers.html?Exam-Series=June-2025&Qualification-Family=International-GCSE&Qualification-Subject=Physics+%282017%29&Specification-Code=Pearson-UK%3ASpecification-Code%2Figcse17-physics&Status=Pearson-UK%3AStatus%2FLive"
+          }
+        ]
+      },
+      {
+        "year": 2024,
+        "sessions": [
+          {
+            "name": "November 2024",
+            "url": "https://qualifications.pearson.com/en/support/support-topics/exams/past-papers.html?Exam-Series=November-2024&Qualification-Family=International-GCSE&Qualification-Subject=Physics+%282017%29&Specification-Code=Pearson-UK%3ASpecification-Code%2Figcse17-physics&Status=Pearson-UK%3AStatus%2FLive"
+          },
+          {
+            "name": "June 2024",
+            "url": "https://qualifications.pearson.com/en/support/support-topics/exams/past-papers.html?Exam-Series=June-2024&Qualification-Family=International-GCSE&Qualification-Subject=Physics+%282017%29&Specification-Code=Pearson-UK%3ASpecification-Code%2Figcse17-physics&Status=Pearson-UK%3AStatus%2FLive"
+          }
+        ]
+      },
+      {
+        "year": 2023,
+        "sessions": [
+          {
+            "name": "November 2023",
+            "url": "https://qualifications.pearson.com/en/support/support-topics/exams/past-papers.html?Exam-Series=November-2023&Qualification-Family=International-GCSE&Qualification-Subject=Physics+%282017%29&Specification-Code=Pearson-UK%3ASpecification-Code%2Figcse17-physics&Status=Pearson-UK%3AStatus%2FLive"
+          },
+          {
+            "name": "June 2023",
+            "url": "https://qualifications.pearson.com/en/support/support-topics/exams/past-papers.html?Exam-Series=June-2023&Qualification-Family=International-GCSE&Qualification-Subject=Physics+%282017%29&Specification-Code=Pearson-UK%3ASpecification-Code%2Figcse17-physics&Status=Pearson-UK%3AStatus%2FLive"
+          },
+          {
+            "name": "January 2023",
+            "url": "https://qualifications.pearson.com/en/support/support-topics/exams/past-papers.html?Exam-Series=January-2023&Qualification-Family=International-GCSE&Qualification-Subject=Physics+%282017%29&Specification-Code=Pearson-UK%3ASpecification-Code%2Figcse17-physics&Status=Pearson-UK%3AStatus%2FLive"
+          }
+        ]
+      },
+      {
+        "year": 2022,
+        "sessions": [
+          {
+            "name": "June 2022",
+            "url": "https://qualifications.pearson.com/en/support/support-topics/exams/past-papers.html?Exam-Series=June-2022&Qualification-Family=International-GCSE&Qualification-Subject=Physics+%282017%29&Specification-Code=Pearson-UK%3ASpecification-Code%2Figcse17-physics&Status=Pearson-UK%3AStatus%2FLive"
+          },
+          {
+            "name": "January 2022",
+            "url": "https://qualifications.pearson.com/en/support/support-topics/exams/past-papers.html?Exam-Series=January-2022&Qualification-Family=International-GCSE&Qualification-Subject=Physics+%282017%29&Specification-Code=Pearson-UK%3ASpecification-Code%2Figcse17-physics&Status=Pearson-UK%3AStatus%2FLive"
+          }
+        ]
+      },
+      {
+        "year": 2021,
+        "sessions": [
+          {
+            "name": "November 2021",
+            "url": "https://qualifications.pearson.com/en/support/support-topics/exams/past-papers.html?Exam-Series=November-2021&Qualification-Family=International-GCSE&Qualification-Subject=Physics+%282017%29&Specification-Code=Pearson-UK%3ASpecification-Code%2Figcse17-physics&Status=Pearson-UK%3AStatus%2FLive"
+          },
+          {
+            "name": "June 2021",
+            "url": "https://qualifications.pearson.com/en/support/support-topics/exams/past-papers.html?Exam-Series=June-2021&Qualification-Family=International-GCSE&Qualification-Subject=Physics+%282017%29&Specification-Code=Pearson-UK%3ASpecification-Code%2Figcse17-physics&Status=Pearson-UK%3AStatus%2FLive"
+          },
+          {
+            "name": "January 2021",
+            "url": "https://qualifications.pearson.com/en/support/support-topics/exams/past-papers.html?Exam-Series=January-2021&Qualification-Family=International-GCSE&Qualification-Subject=Physics+%282017%29&Specification-Code=Pearson-UK%3ASpecification-Code%2Figcse17-physics&Status=Pearson-UK%3AStatus%2FLive"
+          }
+        ]
+      },
+      {
+        "year": 2020,
+        "sessions": [
+          {
+            "name": "November 2020",
+            "url": "https://qualifications.pearson.com/en/support/support-topics/exams/past-papers.html?Exam-Series=November-2020&Qualification-Family=International-GCSE&Qualification-Subject=Physics+%282017%29&Specification-Code=Pearson-UK%3ASpecification-Code%2Figcse17-physics&Status=Pearson-UK%3AStatus%2FLive"
+          },
+          {
+            "name": "January 2020",
+            "url": "https://qualifications.pearson.com/en/support/support-topics/exams/past-papers.html?Exam-Series=January-2020&Qualification-Family=International-GCSE&Qualification-Subject=Physics+%282017%29&Specification-Code=Pearson-UK%3ASpecification-Code%2Figcse17-physics&Status=Pearson-UK%3AStatus%2FLive"
+          }
+        ]
+      },
+      {
+        "year": 2019,
+        "sessions": [
+          {
+            "name": "June 2019",
+            "url": "https://qualifications.pearson.com/en/support/support-topics/exams/past-papers.html?Exam-Series=June-2019&Qualification-Family=International-GCSE&Qualification-Subject=Physics+%282017%29&Specification-Code=Pearson-UK%3ASpecification-Code%2Figcse17-physics&Status=Pearson-UK%3AStatus%2FLive"
+          }
+        ]
+      }
+    ]
+  }
+}
