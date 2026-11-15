@@ -87,7 +87,7 @@ const Studio = (() => {
     function reader(){
       const t=courseTopics.find(t=>t.id===selected)||filtered()[0];
       if(!t){$('#noteReader').innerHTML='<div class="library-empty"><span>▧</span><h2>A library that fits your exams.</h2><p>Choose your subjects and exam details to see the right lessons.</p><button class="primary-button" id="emptyChooseCourses">Choose my courses</button></div>';$('#emptyChooseCourses').onclick=coursePicker;return;}
-      selected=t.id;const practiceSource=t.questions.length?t:(courseTopics.find(x=>x.id===t.parent_topic)||t);const pick=workspace.selected_courses.find(c=>c.id===t.course_id),examples=t.worked_examples||[t.worked],terms=t.key_terms||[];
+      selected=t.id;const linked=[t.parent_topic,...(t.source_topics||[])];const practiceSource=t.questions.length?t:(linked.map(id=>courseTopics.find(x=>x.id===id)).find(x=>x?.questions.length)||t);const pick=workspace.selected_courses.find(c=>c.id===t.course_id),examples=t.worked_examples||[t.worked],terms=t.key_terms||[];
       const pool=(topics.some(x=>x.id===t.id)?topics:courseTopics).filter(x=>x.course_id===t.course_id),index=pool.findIndex(x=>x.id===t.id),related=(t.related_topics||[]).map(id=>courseTopics.find(x=>x.id===id)).filter(Boolean),independent=t.questions.filter(q=>q.purpose==='Independent practice'),further=(t.source_topics||[]).map(id=>courseTopics.find(x=>x.id===id)).filter(Boolean);
       $('#noteReader').innerHTML=`<div class="reader-top"><span class="badge">${esc(t.board)} · ${t.code} · ${pick?.year||2027}</span><button class="icon-button" id="bookmarkTopic" aria-label="${workspace.bookmarks.includes(t.id)?'Unsave':'Save'} topic">${workspace.bookmarks.includes(t.id)?'★':'☆'}</button></div><div class="reader-chapter">${esc(t.chapter)}</div><h2>${esc(t.title)}</h2><p class="reader-deck">${esc(t.qualification)} · ${t.minutes} min reading · ${t.sections.length} explanations</p><div class="reader-tabs" role="tablist" aria-label="Revision lesson sections"><button role="tab" id="tabLearn" data-reader-tab="learn" aria-controls="panelLearn" aria-selected="${readingTab==='learn'}">Learn</button><button role="tab" id="tabWorked" data-reader-tab="worked" aria-controls="panelWorked" aria-selected="${readingTab==='worked'}">Worked examples ${examples.length?`<span>${examples.length}</span>`:''}</button><button role="tab" id="tabRecall" data-reader-tab="recall" aria-controls="panelRecall" aria-selected="${readingTab==='recall'}">${t.questions.length?`Quick check <span>${t.questions.length}</span>`:'Recall practice'}</button></div>
       <div id="panelLearn" role="tabpanel" aria-labelledby="tabLearn" ${readingTab!=='learn'?'hidden':''}>
@@ -103,12 +103,12 @@ const Studio = (() => {
       </div>
       <div id="panelWorked" role="tabpanel" aria-labelledby="tabWorked" ${readingTab!=='worked'?'hidden':''}>${!examples.length?'<p class="recall-intro">Open a linked detailed lesson below for worked reasoning and examples.</p>':''}${examples.map((ex,i)=>`<section class="worked-example"><span class="eyebrow">Worked example ${i+1}</span><h3>${esc(ex.question)}</h3><details class="worked-solution"><summary>Show the reasoning</summary><ol>${ex.steps.map(step=>`<li>${esc(step)}</li>`).join('')}</ol></details>${t.questions[i]?`<button class="text-button" data-example-practice="${i}">Try this in practice mode →</button>`:''}</section>`).join('')}</div>
       <div id="panelRecall" role="tabpanel" aria-labelledby="tabRecall" ${readingTab!=='recall'?'hidden':''}>${!t.questions.length?'<p class="recall-intro">Use the linked chapter practice for existing questions, or ask Rian to check your understanding of these notes.</p>':'<p class="recall-intro">Close the explanation. Answer from memory, then compare your reasoning. Practice mode saves your results and offers Rian AI marking.</p>'}${t.questions.map((q,i)=>`<section class="recall-question"><div><span class="question-number">${String(i+1).padStart(2,'0')}</span><span class="badge">${q.marks} ${q.marks===1?'mark':'marks'} · ${esc(q.difficulty)}</span></div>${q.purpose?`<span class="question-purpose">${esc(q.purpose)}</span>`:''}<h3>${esc(q.prompt)}</h3><details><summary>Reveal answer and marking points</summary><ol>${q.mark_scheme.map(p=>`<li>${esc(p.text)} <span>${p.marks} mark</span></li>`).join('')}</ol></details><button class="text-button" data-single-practice="${i}">Answer in practice mode →</button></section>`).join('')}</div>
-      <div class="reader-actions"><button class="primary-button" id="markRead">${workspace.completed.includes(t.id)?'✓ Read':'Mark as read'}</button><button class="small-button" id="practiceTopic" ${practiceSource.questions.length?'':'disabled'}>${t.questions.length?'Practise this topic':'Practise linked chapter'}</button>${independent.length?'<button class="small-button" id="independentTopic">Independent practice</button>':''}<button class="small-button" id="topicCards" ${practiceSource.cards.length?'':'disabled'}>${t.cards.length?'Study flashcards':'Chapter flashcards'}</button></div><div class="note-download-row"><a class="small-button" href="/api/study/notes/${t.id}.pdf">↓ Notes PDF</a><a class="text-button" href="/api/study/courses/${t.course_id}.pdf?option=${encodeURIComponent(pick?.option||'')}">Subject PDF</a><button class="text-button" id="guidePastPapers">Past papers</button><button class="text-button" id="explainTopic">✦ Explain with Rian</button></div>${further.length?`<section class="related-lessons further-reading"><span class="eyebrow">More explanation</span><h3>Detailed lessons & worked reasoning</h3><div>${further.map(x=>`<button data-related-topic="${esc(x.id)}"><strong>${esc(x.title)}</strong><small>${x.sections.length} explanations · ${x.worked_examples.length} worked examples →</small></button>`).join('')}</div></section>`:''}${related.length?`<section class="related-lessons"><span class="eyebrow">Build on this</span><h3>Connected lessons</h3><div>${related.map(x=>`<button data-related-topic="${esc(x.id)}"><span>${esc(x.chapter)}</span><strong>${esc(x.title)}</strong><small>${x.minutes} min${x.worked_examples?.length?' · '+x.worked_examples.length+' worked examples':''} →</small></button>`).join('')}</div></section>`:''}<div class="topic-pagination"><button class="text-button" id="previousTopic" ${index<=0?'disabled':''}>← Previous lesson</button><span>${index+1} / ${pool.length}</span><button class="text-button" id="nextTopic" ${index>=pool.length-1?'disabled':''}>Next lesson →</button></div><p class="reader-reference"><a href="${esc(t.source)}" target="_blank" rel="noopener">Official ${t.code} specification ↗</a> · Original RevisionCore edition. Independent subject-teacher review and a full statement-by-statement coverage audit remain pending.</p>`;
+      <div class="reader-actions"><button class="primary-button" id="markRead">${workspace.completed.includes(t.id)?'✓ Read':'Mark as read'}</button><button class="small-button" id="guidedTopic">Guided study</button><button class="small-button" id="practiceTopic" ${practiceSource.questions.length?'':'disabled'}>${t.questions.length?'Practise this topic':'Practise linked chapter'}</button>${independent.length?'<button class="small-button" id="independentTopic">Independent practice</button>':''}<button class="small-button" id="topicCards" ${practiceSource.cards.length?'':'disabled'}>${t.cards.length?'Study flashcards':'Chapter flashcards'}</button></div><div class="note-download-row"><a class="small-button" href="/api/study/notes/${t.id}.pdf">↓ Notes PDF</a><a class="text-button" href="/api/study/courses/${t.course_id}.pdf?option=${encodeURIComponent(pick?.option||'')}">Subject PDF</a><button class="text-button" id="guidePastPapers">Past papers</button><button class="text-button" id="explainTopic">✦ Explain with Rian</button></div>${further.length?`<section class="related-lessons further-reading"><span class="eyebrow">More explanation</span><h3>Detailed lessons & worked reasoning</h3><div>${further.map(x=>`<button data-related-topic="${esc(x.id)}"><strong>${esc(x.title)}</strong><small>${x.sections.length} explanations · ${x.worked_examples.length} worked examples →</small></button>`).join('')}</div></section>`:''}${related.length?`<section class="related-lessons"><span class="eyebrow">Build on this</span><h3>Connected lessons</h3><div>${related.map(x=>`<button data-related-topic="${esc(x.id)}"><span>${esc(x.chapter)}</span><strong>${esc(x.title)}</strong><small>${x.minutes} min${x.worked_examples?.length?' · '+x.worked_examples.length+' worked examples':''} →</small></button>`).join('')}</div></section>`:''}<div class="topic-pagination"><button class="text-button" id="previousTopic" ${index<=0?'disabled':''}>← Previous lesson</button><span>${index+1} / ${pool.length}</span><button class="text-button" id="nextTopic" ${index>=pool.length-1?'disabled':''}>Next lesson →</button></div><p class="reader-reference"><a href="${esc(t.source)}" target="_blank" rel="noopener">Official ${t.code} specification ↗</a> · Original RevisionCore edition. Independent subject-teacher review and a full statement-by-statement coverage audit remain pending.</p>`;
       document.querySelectorAll('[data-reader-tab]').forEach(b=>{b.tabIndex=b.dataset.readerTab===readingTab?0:-1;b.onclick=()=>{readingTab=b.dataset.readerTab;reader();$(`[data-reader-tab="${readingTab}"]`).focus();};b.onkeydown=e=>{const tabs=['learn','worked','recall'],i=tabs.indexOf(readingTab);let next;if(e.key==='ArrowRight')next=(i+1)%3;if(e.key==='ArrowLeft')next=(i+2)%3;if(e.key==='Home')next=0;if(e.key==='End')next=2;if(next===undefined)return;e.preventDefault();readingTab=tabs[next];reader();$(`[data-reader-tab="${readingTab}"]`).focus();};});
       document.querySelectorAll('[data-expand-diagram]').forEach(b=>b.onclick=()=>{const key=b.dataset.expandDiagram;modal(`<div class="diagram-modal"><span class="eyebrow">Teaching diagram</span><h2>${esc(diagrams[key].title)}</h2><div class="diagram-pan">${sceneSVG(key)}</div><p>${esc(diagrams[key].caption)}</p><small>On a narrow screen, scroll within the diagram to read the labels at full size.</small></div>`);});
       $('#bookmarkTopic').onclick=async()=>{const i=workspace.bookmarks.indexOf(t.id);i<0?workspace.bookmarks.push(t.id):workspace.bookmarks.splice(i,1);await persist();reader();list();};
       $('#markRead').onclick=async()=>{const i=workspace.completed.indexOf(t.id);i<0?workspace.completed.push(t.id):workspace.completed.splice(i,1);await persist();reader();list();renderInsights();};
-      const practice=questions=>{Hub.go('exam');startExam(questions,0);};$('#practiceTopic').onclick=()=>practice(practiceSource.questions);if($('#independentTopic'))$('#independentTopic').onclick=()=>practice(independent);document.querySelectorAll('[data-related-topic]').forEach(b=>b.onclick=()=>{selected=b.dataset.relatedTopic;readingTab='learn';reader();list();$('#noteReader').scrollIntoView({behavior:'smooth',block:'start'});});document.querySelectorAll('[data-single-practice]').forEach(b=>b.onclick=()=>practice([t.questions[Number(b.dataset.singlePractice)]]));document.querySelectorAll('[data-example-practice]').forEach(b=>b.onclick=()=>practice([t.questions[Number(b.dataset.examplePractice)]]));
+      const practice=questions=>launchPractice(questions,0);$('#guidedTopic').onclick=()=>guidedTopic(t,practiceSource);$('#practiceTopic').onclick=()=>practice(practiceSource.questions);if($('#independentTopic'))$('#independentTopic').onclick=()=>practice(independent);document.querySelectorAll('[data-related-topic]').forEach(b=>b.onclick=()=>{selected=b.dataset.relatedTopic;readingTab='learn';reader();list();$('#noteReader').scrollIntoView({behavior:'smooth',block:'start'});});document.querySelectorAll('[data-single-practice]').forEach(b=>b.onclick=()=>practice([t.questions[Number(b.dataset.singlePractice)]]));document.querySelectorAll('[data-example-practice]').forEach(b=>b.onclick=()=>practice([t.questions[Number(b.dataset.examplePractice)]]));
       $('#topicCards').onclick=()=>cardsFromTopic(practiceSource);$('#guidePastPapers').onclick=()=>paperLibrary(t.course_id);$('#explainTopic').onclick=()=>askTutor(`I study ${t.board} ${t.qualification} ${t.code}, exam ${pick?.year||2027}. Help me understand ${t.title}. Use this context: ${t.sections.map(s=>s.body).join(' ').slice(0,5000)}. Explain the reasoning, then ask one retrieval question. Do not fabricate assessed-project evidence.`);
       for(const [id,offset] of [['previousTopic',-1],['nextTopic',1]])$('#'+id).onclick=()=>{const next=pool[index+offset];if(!next)return;selected=next.id;readingTab='learn';reader();list();$('#noteReader').scrollIntoView({behavior:'smooth',block:'start'});};
     }
@@ -127,19 +127,24 @@ const Studio = (() => {
   function allQuestions(){return practiceTopics.flatMap(t=>t.questions.map(q=>({...q,topic:t.title,subject:t.subject,topicId:t.id,course_id:t.course_id,board:t.board})));}
   function enrich(q){return allQuestions().find(x=>x.id===q.id)||q;}
   function topicAccuracy(topic){const guide=topics.find(t=>t.title===topic),names=new Set([topic,...(guide?.source_topics||[]).map(id=>allTopics.find(t=>t.id===id)?.title)].filter(Boolean));const attempts=workspace.attempts.filter(a=>names.has(a.topic));const total=attempts.reduce((s,a)=>s+a.total,0);return total?Math.round(attempts.reduce((s,a)=>s+a.marks,0)/total*100):null;}
-  function renderExam(){if(exam)return;const el=$('#view-exam');el.innerHTML=heading('Exam ready','Practice with purpose','Build a paper, target your weaker topics, and learn from every answer.')+`<div class="exam-launch-grid"><article class="feature-card blue"><span class="feature-symbol">◎</span><h2>Target test</h2><p>Questions from topics where your recorded scores are lowest. Unseen topics come next.</p><button class="primary-button" id="targetTest">Target my gaps →</button></article><article class="feature-card gold"><span class="feature-symbol">◷</span><h2>Timed mock</h2><p>A focused practice paper from the original question bank. Mark it against model answers.</p><button class="primary-button" id="mockTest">Start 20-minute mock →</button></article></div><article class="panel"><div class="panel-head"><div><span class="eyebrow">Make it yours</span><h3>Test builder</h3></div><span class="badge">${allQuestions().length} original practice questions</span></div><form id="testBuilder" class="builder"><label>Subject<select id="examSubject">${options()}</select></label><label>Topic<select id="examTopic"><option value="all">All topics</option></select></label><label>Difficulty<select id="examDifficulty"><option>All</option><option>Core</option><option>Develop</option><option>Challenge</option></select></label><label>Questions<input id="examCount" type="number" min="1" max="40" value="8"></label><label>Minutes<input id="examMinutes" type="number" min="0" max="180" value="0"></label><button class="primary-button">Build test</button></form><p class="muted">0 minutes = untimed. Original course-specific practice; these are not official past papers.</p></article><article class="panel paper-links"><h3>Past papers and review</h3><div class="reader-actions"><button class="small-button" id="openPapers">Past-paper library</button><button class="small-button" id="openMistakes">Mistake Bank</button><button class="small-button" id="openPersonalQuizzes">My quizzes</button></div></article>`;
+  function renderExam(){if(exam)return;const el=$('#view-exam');el.innerHTML=heading('Exam ready','Practice with purpose','Build a paper, target your weaker topics, and learn from every answer.')+`<div class="exam-launch-grid"><article class="feature-card blue"><span class="feature-symbol">◎</span><h2>Target test</h2><p>Questions from topics where your recorded scores are lowest. Unseen topics come next.</p><button class="primary-button" id="targetTest">Target my gaps →</button></article><article class="feature-card gold"><span class="feature-symbol">◷</span><h2>Timed mock</h2><p>A focused practice paper from the original question bank. Mark it against model answers.</p><button class="primary-button" id="mockTest">Start 20-minute mock →</button></article></div><article class="panel"><div class="panel-head"><div><span class="eyebrow">Make it yours</span><h3>Test builder</h3></div><span class="badge">${allQuestions().length} original practice questions</span></div><form id="testBuilder" class="builder"><label>Subject<select id="examSubject">${options()}</select></label><label>Topic<select id="examTopic"><option value="all">All topics</option></select></label><label>Difficulty<select id="examDifficulty"><option>All</option><option>Core</option><option>Develop</option><option>Challenge</option></select></label><label>Practice style<select id="examStyle"><option value="exam">Exam conditions</option><option value="guided">Guided hints</option></select></label><label>Questions<input id="examCount" type="number" min="1" max="40" value="8"></label><label>Minutes<input id="examMinutes" type="number" min="0" max="180" value="0"></label><button class="primary-button">Build test</button></form><p class="muted">0 minutes = untimed. Original course-specific practice; these are not official past papers.</p></article><article class="panel paper-links"><h3>Past papers and review</h3><div class="reader-actions"><button class="small-button" id="openPapers">Past-paper library</button><button class="small-button" id="openMistakes">Mistake Bank</button><button class="small-button" id="openGaps">Strengths and gaps</button><button class="small-button" id="openPersonalQuizzes">My quizzes</button></div></article>`;
     $('#openPapers').onclick=()=>paperLibrary();
     $('#openMistakes').onclick=mistakeBank;
+    $('#openGaps').onclick=strengthsAndGaps;
     $('#openPersonalQuizzes').onclick=personalQuizzes;
     const updateTopics=()=>{const s=$('#examSubject').value;$('#examTopic').innerHTML='<option value="all">All topics</option>'+practiceTopics.filter(t=>s==='All subjects'||t.subject===s).map(t=>`<option value="${t.id}">${esc(t.title)}</option>`).join('');};$('#examSubject').onchange=updateTopics;updateTopics();
-    $('#testBuilder').onsubmit=e=>{e.preventDefault();const s=$('#examSubject').value,t=$('#examTopic').value,d=$('#examDifficulty').value;const qs=allQuestions().filter(q=>(s==='All subjects'||q.subject===s)&&(t==='all'||q.topicId===t)&&(d==='All'||q.difficulty===d));if(!qs.length){toast('No questions match those filters.');return;}startExam(shuffle(qs).slice(0,Math.max(1,Number($('#examCount').value))),Number($('#examMinutes').value));};
+    $('#testBuilder').onsubmit=e=>{e.preventDefault();const s=$('#examSubject').value,t=$('#examTopic').value,d=$('#examDifficulty').value;const qs=allQuestions().filter(q=>(s==='All subjects'||q.subject===s)&&(t==='all'||q.topicId===t)&&(d==='All'||q.difficulty===d));if(!qs.length){toast('No questions match those filters.');return;}startExam(shuffle(qs).slice(0,Math.max(1,Number($('#examCount').value))),Number($('#examMinutes').value),{guided:$('#examStyle').value==='guided'});};
     $('#targetTest').onclick=()=>{const ranked=practiceTopics.slice().sort((a,b)=>(topicAccuracy(a.title)??50)-(topicAccuracy(b.title)??50));startExam(ranked.slice(0,5).flatMap(t=>t.questions.slice(0,1)),0);};$('#mockTest').onclick=()=>startExam(shuffle(allQuestions()).slice(0,10),20);
   }
   const shuffle=a=>{const result=a.slice();for(let i=result.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[result[i],result[j]]=[result[j],result[i]];}return result;};
-  function startExam(questions,minutes,options={}){if(!questions.length){toast('Choose your courses before starting practice.');coursePicker();return;}stopTimer();exam={questions:questions.map(enrich),answers:{},index:0,marking:false,marks:{},aiFeedback:{},markers:{},minutes,end:minutes?Date.now()+minutes*60000:0,id:uid(),saved:false,...options};renderExamSession();if(minutes){timer=setInterval(()=>{const left=Math.max(0,exam.end-Date.now());if($('#examClock'))$('#examClock').textContent=`${Math.floor(left/60000)}:${String(Math.floor(left/1000)%60).padStart(2,'0')}`;if(left===0){captureAnswer();finishExam();toast('Time is up. Review and mark your paper.');}},1000);}}
+  function startExam(questions,minutes,options={}){if(exam){toast('Finish or exit your current test first.');return;}if(!questions.length){toast('Choose your courses before starting practice.');coursePicker();return;}stopTimer();exam={questions:questions.map(enrich),answers:{},index:0,marking:false,marks:{},aiFeedback:{},markers:{},minutes,end:minutes?Date.now()+minutes*60000:0,id:uid(),saved:false,...options};renderExamSession();if(minutes){timer=setInterval(()=>{const left=Math.max(0,exam.end-Date.now());if($('#examClock'))$('#examClock').textContent=`${Math.floor(left/60000)}:${String(Math.floor(left/1000)%60).padStart(2,'0')}`;if(left===0){captureAnswer();finishExam();toast('Time is up. Review and mark your paper.');}},1000);}}
   function stopTimer(){if(timer)clearInterval(timer);timer=null;}
   function captureAnswer(){if(exam&&$('#examAnswer'))exam.answers[exam.questions[exam.index].id]=$('#examAnswer').value;}
-  function renderExamSession(){const q=exam.questions[exam.index];$('#view-exam').innerHTML=heading(exam.marking?'Review & marking':'Practice paper',exam.marking?'Make every mark count.':'One question at a time.',`${exam.questions.length} questions · ${exam.questions.reduce((s,q)=>s+q.marks,0)} marks`,'<button class="small-button" id="exitExam">Exit test</button>')+`<div class="exam-session panel"><div class="exam-session-top"><span class="badge">${esc(q.subject)} · ${esc(q.topic)}</span><span id="examClock">${exam.minutes&&!exam.marking?`${exam.minutes}:00`:'Untimed'}</span></div><div class="test-progress"><i style="width:${(exam.index+1)/exam.questions.length*100}%"></i></div><div class="question-counter">Question ${exam.index+1} of ${exam.questions.length} <span>${q.marks} marks</span></div><h2>${esc(q.prompt)}</h2>${exam.marking?`<div class="your-answer"><span class="eyebrow">Your answer</span><p>${esc(exam.answers[q.id]||'No answer given.')}</p></div><div class="model-answer"><span class="eyebrow">Model answer</span><p>${esc(q.answer)}</p><p class="muted">${exam.personal||q.type==='self'?'Accept accurate, well-explained alternatives.':'Check reasoning and units as well as the final answer.'}</p><ul class="mark-scheme-list">${(q.mark_scheme||[]).map(p=>`<li>${esc(p.text)} <b>${p.marks} mark</b></li>`).join('')}</ul></div><div id="rianMarkPanel"></div><label class="mark-control">Marks awarded (self assessment)<select id="awardedMarks">${Array.from({length:q.marks+1},(_,i)=>`<option value="${i}" ${Number(exam.marks[q.id]??0)===i?'selected':''}>${i} / ${q.marks}</option>`).join('')}</select></label>`:`<label>Your answer<textarea id="examAnswer" rows="7" maxlength="8000" placeholder="Show your reasoning and include units…">${esc(exam.answers[q.id])}</textarea></label>`}<div class="exam-navigation"><button class="small-button" id="prevQuestion" ${exam.index===0?'disabled':''}>← Previous</button><span>${exam.marking?'Compare honestly with the model answer.':'Your answers stay on screen until you finish.'}</span><button class="primary-button" id="nextQuestion">${exam.index===exam.questions.length-1?(exam.marking?'Save results':'Finish & mark'):'Next →'}</button></div></div>`;
+  function renderExamSession(){const q=exam.questions[exam.index];$('#view-exam').innerHTML=heading(exam.marking?'Review & marking':'Practice paper',exam.marking?'Make every mark count.':'One question at a time.',`${exam.questions.length} questions · ${exam.questions.reduce((s,q)=>s+q.marks,0)} marks`,'<button class="small-button" id="exitExam">Exit test</button>')+`<div class="exam-session panel"><div class="exam-session-top"><span class="badge">${esc(q.subject)} · ${esc(q.topic)}</span><span id="examClock">${exam.minutes&&!exam.marking?`${exam.minutes}:00`:'Untimed'}</span></div><div class="test-progress"><i style="width:${(exam.index+1)/exam.questions.length*100}%"></i></div><div class="question-counter">Question ${exam.index+1} of ${exam.questions.length} <span>${q.marks} marks</span></div><h2>${esc(q.prompt)}</h2>${exam.guided && !exam.marking ? '<details class="worked-solution"><summary>Show a hint</summary><p>'+esc(courseTopics.find(t=>t.id===q.topicId)?.tip || 'Identify the command word and list the facts or steps it asks for.')+'</p><button class="small-button" id="askQuestionTutor">Ask Rian for a hint</button></details>' : ''}${exam.marking?`<div class="your-answer"><span class="eyebrow">Your answer</span><p>${esc(exam.answers[q.id]||'No answer given.')}</p></div><div class="model-answer"><span class="eyebrow">Model answer</span><p>${esc(q.answer)}</p><p class="muted">${exam.personal||q.type==='self'?'Accept accurate, well-explained alternatives.':'Check reasoning and units as well as the final answer.'}</p><ul class="mark-scheme-list">${(q.mark_scheme||[]).map(p=>`<li>${esc(p.text)} <b>${p.marks} mark</b></li>`).join('')}</ul></div><div id="rianMarkPanel"></div><label class="mark-control">Marks awarded (self assessment)<select id="awardedMarks">${Array.from({length:q.marks+1},(_,i)=>`<option value="${i}" ${Number(exam.marks[q.id]??0)===i?'selected':''}>${i} / ${q.marks}</option>`).join('')}</select></label>`:`<label>Your answer<textarea id="examAnswer" rows="7" maxlength="8000" placeholder="Show your reasoning and include units…">${esc(exam.answers[q.id])}</textarea></label>`}<div class="exam-navigation"><button class="small-button" id="prevQuestion" ${exam.index===0?'disabled':''}>← Previous</button><span>${exam.marking?'Compare honestly with the model answer.':'Your answers stay on screen until you finish.'}</span><button class="primary-button" id="nextQuestion">${exam.index===exam.questions.length-1?(exam.marking?'Save results':'Finish & mark'):'Next →'}</button></div></div>`;
+    $('#askQuestionTutor')?.addEventListener('click', () => {
+      captureAnswer();
+      askTutor('Give me one hint for this ' + q.board + ' ' + q.subject + ' question. Ask me a follow-up and wait for my attempt before giving the solution. Question: ' + q.prompt);
+    });
     $('#exitExam').onclick=()=>{if(!confirm('Leave this test? Unsubmitted answers will be lost.'))return;stopTimer();exam=null;renderExam();};
     const capture=()=>{captureAnswer();if($('#awardedMarks'))exam.marks[q.id]=Number($('#awardedMarks').value);};$('#prevQuestion').onclick=()=>{capture();exam.index--;renderExamSession();};$('#nextQuestion').onclick=()=>{capture();if(exam.index<exam.questions.length-1){exam.index++;renderExamSession();}else if(exam.marking)saveResults();else finishExam();};if(exam.marking&&!exam.personal)attachMarking(q);
   }
@@ -249,7 +254,7 @@ const Studio = (() => {
       Hub.go('exam');
       return;
     }
-    close();
+    if (!$('#modal').hidden) close();
     Hub.go('exam');
     startExam(questions, minutes, options);
   }
@@ -427,16 +432,22 @@ const Studio = (() => {
     };
   }
 
-  function editPracticeDrafts(drafts) {
-    modal(`<h2>Review your drafts</h2><form class="modal-form" id="practiceDraftForm">
-      <label>Set or quiz name <input name="title" maxlength="80" required value="My class notes"></label>
+  function editPracticeDrafts(drafts, quiz) {
+    modal(`<h2>${quiz ? "Edit quiz" : "Review your drafts"}</h2><form class="modal-form" id="practiceDraftForm">
+      <label>Set or quiz name <input name="title" maxlength="80" required value="${esc(quiz?.title || "My class notes")}"></label>
       <label>Subject <select name="subject"><option value="">General</option>${options(false)}</select></label>
       <div class="revision-list">${drafts.map((d, i) => `<fieldset><legend>Draft ${i + 1}</legend>
         <label><input type="checkbox" data-include checked> Include</label><label>Question <textarea data-question rows="2" maxlength="600">${esc(d.question)}</textarea></label>
         <label>Answer <textarea data-answer rows="2" maxlength="600">${esc(d.answer)}</textarea></label>
-        <p><strong>Source excerpt</strong> ${esc(d.excerpt)}</p></fieldset>`).join('')}</div>
-      <div class="reader-actions"><button class="primary-button" value="cards">Save flashcards</button><button class="small-button" value="quiz">Save quiz</button></div><p role="status"></p></form>`);
+        ${d.excerpt ? "<p><strong>Source excerpt</strong> " + esc(d.excerpt) + "</p>" : ""}</fieldset>`).join('')}</div>
+      <div class="reader-actions">${quiz ? '' : '<button class="primary-button" value="cards">Save flashcards</button>'}<button class="small-button" value="quiz">Save quiz</button>${quiz ? '' : '<button class="small-button" value="guide">Save study guide</button>'}</div><p role="status"></p></form>`);
     const form = $('#practiceDraftForm');
+    if (quiz) {
+      form.dataset.quizId = quiz.id;
+      const select = form.elements.namedItem('subject');
+      if (quiz.subject && ![...select.options].some(option => option.value === quiz.subject)) select.add(new Option(quiz.subject));
+      select.value = quiz.subject;
+    }
     form.onsubmit = async event => {
       event.preventDefault();
       const status = form.querySelector('[role=status]');
@@ -453,7 +464,18 @@ const Studio = (() => {
       const buttons = [...form.querySelectorAll('button')];
       buttons.forEach(b => b.disabled = true);
       try {
-        if (event.submitter?.value === 'quiz') {
+        if (event.submitter?.value === 'guide') {
+          const id = form.dataset.guideId || (form.dataset.guideId = uid());
+          const body = items.map(d => d.question + '\n\n' + d.answer).join('\n\n');
+          if (body.length > 30000) throw new Error('Shorten the study guide to 30,000 characters.');
+          workspace.notes = workspace.notes.filter(note => note.id !== id).concat({id,title,subject,body});
+          if (await persist() && owner === loadGeneration && $('#practiceDraftForm') === form) {
+            close();
+            renderNotes();
+            Hub.go('notes');
+            toast('Study guide saved in Personal notebook.');
+          }
+        } else if (quiz || event.submitter?.value === 'quiz') {
           const id = form.dataset.quizId || (form.dataset.quizId = uid());
           const others = workspace.personal_quizzes.filter(q => q.id !== id);
           if (others.length >= 50) throw new Error('Delete an existing quiz before saving another.');
@@ -479,12 +501,22 @@ const Studio = (() => {
 
   function personalQuizzes() {
     const quizzes = workspace.personal_quizzes;
-    modal(`<h2>My quizzes</h2><div class="revision-list">${quizzes.map((q, i) => `<div class="reader-actions"><strong>${esc(q.title)}</strong><small>${esc(q.subject)} · ${q.items.length} questions</small><button class="primary-button" data-start-quiz="${i}">Start</button><button class="small-button" data-delete-quiz="${i}">Delete</button></div>`).join('') || '<p>Create a quiz from your class notes.</p>'}</div><button class="small-button" id="newNotesQuiz">Draft from notes</button>`);
+    modal(`<h2>My quizzes</h2><div class="revision-list">${quizzes.map((q, i) => `<div class="reader-actions"><strong>${esc(q.title)}</strong><small>${esc(q.subject)} · ${q.items.length} questions</small><button class="primary-button" data-start-quiz="${i}">Start</button><button class="small-button" data-timed-quiz="${i}">Timed</button><button class="small-button" data-print-quiz="${i}">Print</button><button class="small-button" data-edit-quiz="${i}">Edit</button><button class="small-button" data-delete-quiz="${i}">Delete</button></div>`).join('') || '<p>Create a quiz from your class notes.</p>'}</div><button class="small-button" id="newNotesQuiz">Draft from notes</button>`);
     $('#newNotesQuiz').onclick = draftFromNotes;
-    document.querySelectorAll('[data-start-quiz]').forEach(b => b.onclick = () => {
-      const quiz = quizzes[b.dataset.startQuiz];
+    document.querySelectorAll('[data-start-quiz],[data-timed-quiz]').forEach(b => b.onclick = () => {
+      const quiz = quizzes[b.dataset.startQuiz ?? b.dataset.timedQuiz];
       const questions = quiz.items.map((item, i) => ({id: quiz.id + '-' + i, subject: quiz.subject || 'Personal quiz', topic: quiz.title, prompt: item.question, answer: item.answer, marks: 1}));
-      launchPractice(questions, 0, {personal: true});
+      launchPractice(shuffle(questions), b.hasAttribute('data-timed-quiz') ? Math.min(30,Math.max(3,quiz.items.length * 2)) : 0, {personal: true});
+    });
+    document.querySelectorAll('[data-edit-quiz]').forEach(b => b.onclick = () => {
+      const quiz = quizzes[b.dataset.editQuiz];
+      editPracticeDrafts(quiz.items, quiz);
+    });
+    document.querySelectorAll('[data-print-quiz]').forEach(b => b.onclick = () => {
+      const quiz = quizzes[b.dataset.printQuiz];
+      const pages = quiz.items.map(item => '<section><h3>'+esc(item.question)+'</h3><p>____________________________________________</p></section>').join('');
+      const answers = quiz.items.map(item => '<li>'+esc(item.answer)+'</li>').join('');
+      printContent(quiz.title,'<h2>'+esc(quiz.title)+'</h2>'+pages+'<div style="break-before:page"><h2>Answer key</h2><ol>'+answers+'</ol></div>');
     });
     document.querySelectorAll('[data-delete-quiz]').forEach(b => b.onclick = async () => {
       const quiz = quizzes[b.dataset.deleteQuiz];
@@ -494,6 +526,143 @@ const Studio = (() => {
       const screen = $('#newNotesQuiz');
       await persist();
       if (owner === loadGeneration && screen === $('#newNotesQuiz')) personalQuizzes();
+    });
+  }
+
+
+
+  function spacedCards() {
+    const deck = $('#flashcardDeckFilter').value;
+    const {flashcards = [], learn_progress: progress = {}} = Hub.getData();
+    const queue = flashcards.filter(c => (deck === 'all' || c.deck === deck) && (progress[c.id]?.due_at || 0) * 1000 <= Date.now())
+      .sort((a,b) => (progress[a.id]?.due_at || 0) - (progress[b.id]?.due_at || 0)).slice(0,30);
+    let index = 0;
+    function show() {
+      const card = queue[index];
+      if (!card) {
+        modal(`<h2>Spaced review</h2><p>${index ? index + ' cards reviewed.' : 'No cards are due for this set.'}</p>`);
+        return;
+      }
+      modal(`<h2>Spaced review</h2><p>${index + 1} / ${queue.length}</p><h3>${esc(card.question)}</h3>
+        <details id="reviewCard"><summary>Reveal answer</summary><p>${esc(card.answer)}</p><div class="reader-actions">
+        ${['Again','Hard','Good','Easy'].map(r => `<button class="small-button" data-rating="${r.toLowerCase()}">${r}</button>`).join('')}
+        </div><p role="status"></p></details>`);
+      const screen = $('#reviewCard');
+      const buttons = [...screen.querySelectorAll('button')];
+      buttons.forEach(button => button.onclick = async () => {
+        buttons.forEach(b => b.disabled = true);
+        try {
+          const owner = loadGeneration;
+          await api('/api/student/learn/answer', {method:'POST',body:JSON.stringify({card_id:card.id,rating:button.dataset.rating})});
+          if (owner !== loadGeneration) return;
+          index++;
+          if (!$('#modal').hidden && $('#reviewCard') === screen) show();
+          await Hub.load();
+        } catch (error) {
+          screen.querySelector('[role=status]').textContent = error.message;
+        } finally {
+          buttons.forEach(b => b.disabled = false);
+        }
+      });
+    }
+    show();
+  }
+
+  function soloGames() {
+    const deck = $('#flashcardDeckFilter').value;
+    const unique = [...new Map(shuffle((Hub.getData().flashcards || []).filter(c => deck === 'all' || c.deck === deck))
+      .map(c => [c.answer.trim().toLowerCase(),c])).values()];
+    modal(`<h2>Solo study games</h2>${unique.length < 4 ? '<p>Choose a set with four or more distinct answers.</p>' :
+      '<p>Answer Rush gives you 45 seconds. Stack Builder rewards consecutive correct answers.</p><div class="reader-actions"><button class="primary-button" id="rushGame">Answer Rush</button><button class="small-button" id="stackGame">Stack Builder</button></div>'}`);
+    function launch(rush) {
+      const queue = shuffle(unique).slice(0,12);
+      const end = Date.now() + 45000;
+      let index = 0, score = 0, streak = 0, best = 0;
+      modal('<div id="soloGame"></div>');
+      const shell = $('#soloGame');
+      const active = () => !$('#modal').hidden && $('#soloGame') === shell;
+      const clock = rush ? setInterval(() => {
+        if (!active()) { clearInterval(clock); return; }
+        if (Date.now() >= end) { finish(); return; }
+        $('#soloClock').textContent = Math.ceil((end-Date.now())/1000) + ' seconds left';
+      },250) : null;
+      function finish() {
+        clearInterval(clock);
+        shell.innerHTML = `<h2>Round complete</h2><p>${score} correct · Best streak ${best}</p><button class="primary-button" id="replaySolo">Play again</button>`;
+        $('#replaySolo').onclick = () => launch(rush);
+      }
+      function next() {
+        if (index >= queue.length || (rush && Date.now() >= end)) { finish(); return; }
+        const card = queue[index];
+        const choices = shuffle([card,...shuffle(unique.filter(c => c !== card && c.question !== card.question)).slice(0,3)]);
+        shell.innerHTML = `<h2>${rush ? 'Answer Rush' : 'Stack Builder'}</h2><p id="soloClock">${rush ? Math.ceil((end-Date.now())/1000) + ' seconds left' : 'Current streak ' + streak}</p>
+          ${rush ? '' : '<progress aria-label="Current streak" max="12" value="' + streak + '"></progress>'}
+          <h3>${esc(card.question)}</h3><div class="revision-links">${choices.map((c,i) => `<button class="small-button" data-choice="${i}">${esc(c.answer)}</button>`).join('')}</div><p id="soloFeedback" role="status"></p>`;
+        shell.querySelectorAll('button').forEach(button => button.onclick = () => {
+          const correct = choices[button.dataset.choice] === card;
+          if (correct) { score++; streak++; best = Math.max(streak,best); }
+          else streak = 0;
+          shell.querySelectorAll('button').forEach(b => b.disabled = true);
+          $('#soloFeedback').textContent = correct ? 'Correct' : 'Answer: ' + card.answer;
+          index++;
+          setTimeout(() => { if (active() && $('#soloFeedback')) next(); }, correct ? 350 : 1100);
+        });
+        shell.querySelector('button')?.focus();
+      }
+      next();
+    }
+    $('#rushGame')?.addEventListener('click', () => launch(true));
+    $('#stackGame')?.addEventListener('click', () => launch(false));
+  }
+
+  function guidedTopic(topic, practice) {
+    const own = topic.cards.length ? topic.cards : (topic.key_terms || []).map(term => ({question: 'What is ' + term.term + '?', answer: term.definition}));
+    const cards = (own.length ? own : practice.cards).slice(0,4);
+    let index = 0;
+    function show() {
+      const section = topic.sections[index];
+      if (section) {
+        modal(`<h2>${esc(topic.title)}</h2><p>Read · ${index + 1} / ${topic.sections.length}</p><h3>${esc(section.heading)}</h3>
+          ${prose(section.body)}<button class="primary-button" id="guideNext">${index + 1 === topic.sections.length ? 'Check your recall' : 'Next idea'}</button>`);
+        $('#guideNext').onclick = () => { index++; show(); };
+        return;
+      }
+      modal(`<h2>Recall and apply</h2><p>${esc(topic.title)}</p><div class="revision-list">${cards.map(c => `
+        <details><summary>${esc(c.question)}</summary><p>${esc(c.answer)}</p></details>`).join('')}</div>
+        <div class="reader-actions"><button class="small-button" id="guideBack">Review notes</button>
+        ${practice.questions.length ? '<button class="primary-button" id="guideExam">' + (topic.id === practice.id ? 'Start topic practice' : 'Start chapter practice') + '</button>' : ''}</div>`);
+      $('#guideBack').onclick = () => openGuide(topic);
+      $('#guideExam')?.addEventListener('click', () => launchPractice(shuffle(practice.questions).slice(0,4), 0, {guided:true}));
+    }
+    show();
+  }
+
+  function strengthsAndGaps() {
+    courseDialog('Strengths and gaps', (course, body) => {
+      const guides = courseTopics.filter(t => t.course_id === course.id && libraryIds.has(t.id));
+      const chapters = [...new Set(guides.map(t => t.chapter))];
+      const sourcesByChapter = new Map(chapters.map(chapter => [chapter,new Set()]));
+      for (const guide of guides) {
+        const ids = sourcesByChapter.get(guide.chapter);
+        for (const id of [guide.id, guide.parent_topic, ...(guide.source_topics || [])]) {
+          if (id) ids.add(id);
+        }
+      }
+      const questions = allQuestions().filter(q => q.course_id === course.id);
+      const rows = chapters.map(chapter => {
+        const bank = questions.filter(q => sourcesByChapter.get(chapter).has(q.topicId));
+        const ids = new Set(bank.map(q => q.id));
+        const attempts = workspace.attempts.filter(a => ids.has(a.question));
+        const total = attempts.reduce((n,a) => n + a.total,0);
+        const accuracy = total ? Math.round(100 * attempts.reduce((n,a) => n + a.marks,0)/total) : null;
+        return {chapter,bank,accuracy,count:new Set(attempts.map(a => a.question)).size};
+      }).sort((a,b) => (a.accuracy ?? 55) - (b.accuracy ?? 55));
+      body.innerHTML = '<p>Chapter scores use your saved marks.</p><div class="revision-list">' + rows.map((row,i) => `<details>
+        <summary><strong>${esc(row.chapter)}</strong><small>${row.accuracy === null ? 'Awaiting practice' : row.accuracy + '% · ' + row.count + ' distinct questions'}</small></summary>
+        <div class="reader-actions"><button class="small-button" data-gap-notes="${i}">Open notes</button>
+        ${row.bank.length ? '<button class="primary-button" data-gap-test="' + i + '">Practise this chapter</button>' : ''}</div></details>`).join('') + '</div>';
+      body.querySelectorAll('[data-gap-notes]').forEach(b => b.onclick = () => openGuide(guides.find(t => t.chapter === rows[b.dataset.gapNotes].chapter)));
+      body.querySelectorAll('[data-gap-test]').forEach(b => b.onclick = () => launchPractice(shuffle(rows[b.dataset.gapTest].bank).slice(0,6),0));
     });
   }
 
@@ -515,6 +684,13 @@ const Studio = (() => {
   function init(){
     document.querySelectorAll('.nav-item[data-view]').forEach(b=>{b.title=b.textContent.trim();b.setAttribute('aria-label',b.textContent.trim());b.querySelector('span').innerHTML=icon(b.dataset.view);});
     $('#cardScope').onchange=e=>Hub.setScope(e.target.value);const exportButton=document.createElement('button');exportButton.className='text-button';exportButton.textContent='Export / offline';exportButton.id='exportStudySet';exportButton.onclick=exportCards;$('.flashcard-toolbar').append(exportButton);
+    for(const [label,action] of [['Spaced review',spacedCards],['Solo games',soloGames]]){
+      const button=document.createElement('button');
+      button.className='small-button';
+      button.textContent=label;
+      button.onclick=()=>loaded?action():toast('Wait for the study workspace to load.');
+      $('.flashcard-toolbar').append(button);
+    }
     const signOut=document.createElement('button');signOut.id='mobileSignOut';signOut.className='small-button';signOut.textContent='Sign out';signOut.onclick=()=>$('#logoutButton').click();$('#view-settings .section-title').append(signOut);
     $('#themeToggle').onclick=()=>{document.body.classList.toggle('dark');try{localStorage.setItem('revisioncore-theme',document.body.classList.contains('dark')?'dark':'light');}catch{}};try{document.body.classList.toggle('dark',localStorage.getItem('revisioncore-theme')==='dark');}catch{}
     document.addEventListener('hub:rendered',()=>{if(loaded){renderDashboard();renderSetLibrary();lockCourseEditor();}});

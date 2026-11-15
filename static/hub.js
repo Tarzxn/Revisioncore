@@ -2,7 +2,7 @@ const Hub = (() => {
   let data = { profile:{}, tasks:[], timetable:[], subjects:[], quick_links:[], flashcards:[], flashcard_sets:[] };
   let flashcardIndex=0, flashcardFlipped=false, flashcardDeck='all', cardScope='all', flashcardOrder=[],matchTicker=null;
   const boards=['AQA','OCR','Pearson Edexcel','CCEA','WJEC / Eduqas','Cambridge International','IB','Other'];
-  function normaliseCourse(s){ if(typeof s==='string') return {name:s, exam_board:'', specification:'', course:'', progress:0}; return {name:String(s?.name||'').trim(),exam_board:String(s?.exam_board||s?.examBoard||'').trim(),specification:String(s?.specification||s?.spec_link||'').trim(),course:String(s?.course||'').trim(),progress:Math.max(0,Math.min(100,Number(s?.progress)||0))}; }
+  function normaliseCourse(s){ if(typeof s==='string') return {name:s, exam_board:'', specification:'', course:'', progress:0}; return {id:s?.id||'',code:s?.code||'',name:String(s?.name||'').trim(),exam_board:String(s?.exam_board||s?.examBoard||'').trim(),specification:String(s?.specification||s?.spec_link||'').trim(),course:String(s?.course||'').trim(),progress:Math.max(0,Math.min(100,Number(s?.progress)||0))}; }
   function courseList(){ data.subjects=(data.subjects||[]).map(normaliseCourse).filter(s=>s.name); return data.subjects; }
   let taskFilter = 'all';
   const $ = s => document.querySelector(s);

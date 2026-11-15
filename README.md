@@ -81,3 +81,32 @@ This source ZIP excludes the legacy SQLite files, which contain account records 
 ## Pearson past-paper section
 
 Open **Past papers** to switch between topic indexes and chronologically sorted Pearson session searches for 4MA1, 4BI1, 4CH1 and 4PH1. The topic view offers 23 link PDFs, one per curriculum chapter. Check each session in Pearson for available papers and mark schemes. Exact question text is available through the original sources and Pearson examWizard for eligible centre accounts.
+
+## Student release
+
+This release uses the existing six course configurations: Pearson Edexcel IGCSE Maths A Higher, Biology, Chemistry and Physics, OCR GCSE Computer Science, and Cambridge IGCSE Design & Technology 0445 (2027).
+
+- **Flashcards** offers due-card sessions with Again, Hard, Good and Easy ratings. It also includes two solo games based on the currently selected deck.
+- **Revision Notes** offers Guided study, which steps through the original lesson sections, recall prompts and topic or chapter practice.
+- **Exam Practice** adds optional guided hints and a contextual prompt for the existing Rian tutor. Strengths and gaps maps the saved original question attempts to the selected course's chapter references.
+- **Notes to practice** supports editable drafts for flashcards, quizzes and quick personal study guides. Quizzes can be edited, taken in timed or untimed mode and printed with a separate answer key.
+- **Past Papers** retains publisher links and downloadable Edexcel chapter indexes. The AI tutor and marking continue to require a configured provider key. Local practice, review and draft generation don't need a provider.
+
+### Student feature audit
+
+| Public workflow | RevisionCore coverage |
+| --- | --- |
+| Quizlet Flashcards, Learn, Write, Spell, Test, Match | Existing study modes, mixed tests, saved progress and browser speech |
+| Quizlet spaced repetition, folders, offline study | Added rating-based due sessions. Existing folders, offline HTML card export and CSV import/export |
+| Quizlet study games | Existing Match and two original solo quiz games. Moving-object and falling-block mechanics remain outstanding |
+| Quizlet Study Guides, Practice Tests, Ask Quizlet | Local notes-to-draft workflow, timed short-answer quizzes, and the existing Rian tutor. AI-generated full-length tests, media transcription and OCR remain outstanding |
+| Quizlet Expert Solutions, media-rich cards, set discovery | Original worked examples are available in the course notes. Licensed textbook libraries, public set discovery and image or recording attachments on personal cards remain outstanding |
+| Save My Exams notes, exam-style questions, answers, targeted practice, Smart Mark, planner | Existing original library, model answers, timed practice, account progress, AI rubric marking and weekly planner. Added chapter breakdown and guided study and practice |
+| Save My Exams course and paper coverage | Original authored content and linked paper indexes. A complete specification-point audit, independent examiner review and comprehensive in-app question-level paper indexing remain outstanding |
+
+Research used Quizlet's public Study and spaced repetition documentation and Save My Exams' student guide and AI tools overview. Coverage is based on public documentation and the release source.
+
+- https://help.quizlet.com/hc/en-us/articles/360030841732-Studying-on-Quizlet
+- https://help.quizlet.com/hc/en-us/articles/48324742264077-Studying-with-Spaced-Repetition
+- https://www.savemyexams.com/learning-hub/sme-articles/how-to-use-save-my-exams-effectively/
+- https://www.savemyexams.com/study-tools/ai-study-tools/

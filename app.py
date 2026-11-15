@@ -842,7 +842,10 @@ def delete_flashcard(card_id):
 def learn_answer():
     data = request.get_json(silent=True) or {}
     card_id = str(data.get("card_id") or "").strip()
-    correct = bool(data.get("correct"))
+    rating = data.get("rating")
+    if rating is not None and rating not in ("again", "hard", "good", "easy"):
+        return jsonify(error="Choose a valid recall rating."), 400
+    correct = rating != "again" if rating is not None else bool(data.get("correct"))
     if not card_id: return jsonify(error="Card id is required."), 400
     _, _, record = _student_record(current_username())
     if not record: return jsonify(error="Account not found."), 404
@@ -860,6 +863,13 @@ def learn_answer():
         st["incorrect"] = int(st.get("incorrect",0))+1; st["streak"] = 0
         st["mastery"] = max(0, int(st.get("mastery",0))-1)
         st["due_at"] = now + 5*60
+    if rating == "hard":
+        st["due_at"] = now + 6 * 3600
+        st["mastery"] = min(1, st["mastery"])
+    elif rating in ("good", "easy"):
+        intervals = (1, 3, 7, 14, 30, 60)
+        index = min(len(intervals) - 1, st["streak"] - 1 + int(rating == "easy"))
+        st["due_at"] = now + intervals[index] * 86400
     _sanitize_student(record["student"], record.get("username", current_username()))
     if not _save_student(current_username(), record["student"]): return jsonify(error="Could not save Learn progress."), 500
     return jsonify(ok=True, progress=st, student=record["student"])
