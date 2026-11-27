@@ -172,4 +172,36 @@ class AccountIntegrationTests(unittest.TestCase):
         self.assertEqual(first.put('/api/study/workspace',json={'attempts':[{'marks':3,'total':1}]}).status_code,400)
 
 
+    def test_manual_scores_are_private_validated_and_persistent(self):
+        path = '/api/student/test-scores'
+        first, other = (self.server.app.test_client() for _ in range(2))
+        self.assertEqual(first.get(path).status_code, 401)
+        for client, username in ((first, 'score_student_one'), (other, 'score_student_two')):
+            self.assertEqual(client.post('/api/signup', json={
+                'username': username, 'password': 'strong-test-password'
+            }).status_code, 200)
+        score = {'subject': 'Maths', 'title': 'Spring test', 'date': '2026-03-05',
+                 'earned': 12, 'total': 20, 'topics': [{'name': 'Algebra', 'earned': 2, 'total': 8}]}
+        for invalid in ({'earned': 21}, {'date': '2026-02-30'}, {'topics': score['topics'] * 2},
+                        {'topics': [{'name': 'Algebra', 'earned': 0, 'total': 15}]}):
+            self.assertEqual(first.post(path, json={**score, **invalid}).status_code, 400)
+        response = first.post(path, json=score)
+        self.assertEqual(response.status_code, 201)
+        saved = response.json['scores'][0]
+        self.assertEqual(saved['topics'], score['topics'])
+        self.assertEqual(first.put('/api/student', json={'profile': {'display_name': 'Updated'}}).status_code, 200)
+        first.post('/api/logout')
+        first.post('/api/login', json={'username': 'score_student_one', 'password': 'strong-test-password'})
+        self.assertEqual(first.get(path).json['scores'], [saved])
+        self.assertEqual(other.get(path).json['scores'], [])
+        item = f"{path}/{saved['id']}"
+        self.assertEqual(other.delete(item).status_code, 404)
+        self.assertEqual(first.delete(item).json['scores'], [])
+
+    def test_json_arrays_return_bad_request(self):
+        client = self.server.app.test_client()
+        for path in ('/api/login', '/api/signup'):
+            self.assertEqual(client.post(path, json=['invalid']).status_code, 400)
+
+
 if __name__=='__main__':unittest.main()

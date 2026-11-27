@@ -53,6 +53,7 @@
         <button class="nav-item" data-view="timetable"><span>▤</span> Timetable</button>
         <button class="nav-item" data-view="tasks"><span>✓</span> Tasks & deadlines <b id="taskBadge">0</b></button>
         <button class="nav-item" data-view="revision"><span>◈</span> Revision</button>
+        <button class="nav-item" data-view="stats"><span>↗</span> Stats</button>
         <button class="nav-item" data-view="flashcards"><span>▣</span> Flashcards</button>
                 <button class="nav-item" data-view="notes" title="Revision notes"><span>▧</span> Revision notes</button><button class="nav-item" data-view="exam" title="Exam practice"><span>✎</span> Exam practice</button><button class="nav-item" data-view="past-papers"><span>▧</span> Past papers</button><button class="nav-item" data-view="planner" title="Study planner"><span>◷</span> Study planner</button><button class="nav-item" data-view="insights" title="Progress"><span>↗</span> Progress</button><button class="nav-item" data-view="assistant"><span>✦</span> AI study assistant</button>
       </nav>
@@ -71,6 +72,30 @@
     </header>
 
     <div class="view-shell">
+      <section class="view" id="view-stats">
+        <div class="section-title"><div><h1>Stats</h1><p>Record real test results and see which topics to revise first.</p></div></div>
+        <article class="panel glass settings-card">
+          <h3>Record a test</h3>
+          <form id="scoreForm">
+            <div class="form-two">
+              <label>Subject<input name="subject" list="scoreSubjects" maxlength="120" required></label>
+              <label>Test name<input name="title" maxlength="120" required></label>
+              <label>Date<input name="date" type="date" required></label>
+              <label>Marks earned<input name="earned" type="number" min="0" max="100000" step="any" required></label>
+              <label>Marks available<input name="total" type="number" min="0" max="100000" step="any" required></label>
+            </div>
+            <datalist id="scoreSubjects"></datalist>
+            <p>Add topic marks to see where you lost marks and what to practise next.</p>
+            <div id="scoreTopics"></div>
+            <button type="button" id="addScoreTopic" class="small-button">Add topic</button>
+            <button class="primary-button" type="submit">Save test</button>
+          </form>
+          <p id="scoreStatus" role="status" aria-live="polite"></p>
+        </article>
+        <article class="panel glass"><h3>Subject performance</h3><div id="scoreSummary"></div></article>
+        <article class="panel glass"><h3>Topics to revise</h3><div id="scoreAnalysis"></div></article>
+        <article class="panel glass"><h3>Test history</h3><div id="scoreHistory"></div></article>
+      </section>
       <section class="view active" id="view-home">
         <div class="welcome glass"><div><span class="eyebrow">Your school day</span><h1 id="welcomeTitle">Ready when you are.</h1><p id="welcomeSub">Add your details in Settings to personalise your hub.</p></div><div class="welcome-actions"><span class="welcome-date" id="dashboardDate"></span><button class="primary-button" type="button" data-go="timetable">＋ New Class</button></div></div>
         <div class="stat-grid">
@@ -131,4 +156,5 @@
 <script src="/static/revision-tools.js?v=1"></script>
 <script src="/static/studio.js?v=11"></script>
 <script src="/static/pearson-library.js?v=1"></script>
+<script src="{{ url_for('static', filename='score-stats.js') }}"></script>
 </body></html>

@@ -275,6 +275,7 @@ function showApp() {
 function showLogin(message = '') {
   document.body.classList.add('logged-out');
   document.body.classList.remove('logged-in');
+  document.dispatchEvent(new Event('hub:signed-out'));
   setAuthMode('login');
   const error = $('#loginError');
   if (error) error.textContent = message;

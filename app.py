@@ -14,6 +14,7 @@ import requests
 from flask import Flask, Response, jsonify, render_template, request, stream_with_context, redirect
 from werkzeug.security import check_password_hash, generate_password_hash
 from werkzeug.middleware.proxy_fix import ProxyFix
+from score_stats import clean_score
 
 app = Flask(__name__)
 app.wsgi_app = ProxyFix(app.wsgi_app, x_proto=1, x_host=1)
@@ -381,7 +382,11 @@ def index(): return render_template("index.html")
 @app.post("/api/login")
 def login():
     if _throttled(): return jsonify(error="Too many attempts. Wait a few minutes and try again."), 429
-    data = request.get_json(silent=True) or {}
+    data = request.get_json(silent=True)
+    if data is None:
+        data = {}
+    if not isinstance(data, dict):
+        return jsonify(error="Malformed request body."), 400
     username = str(data.get("username", "")).strip(); password = str(data.get("password", ""))
     try:
         users = load_users()
@@ -399,7 +404,11 @@ def login():
 @app.post("/api/signup")
 def signup():
     if _throttled(): return jsonify(error="Too many attempts. Wait a few minutes and try again."), 429
-    data = request.get_json(silent=True) or {}
+    data = request.get_json(silent=True)
+    if data is None:
+        data = {}
+    if not isinstance(data, dict):
+        return jsonify(error="Malformed request body."), 400
     username = str(data.get("username", "")).strip(); password = str(data.get("password", ""))
     if not USERNAME_RE.match(username): return jsonify(error="Username must be 3-32 characters: letters, numbers, dots, hyphens, or underscores only."), 400
     if len(password) < 8: return jsonify(error="Password must be at least 8 characters."), 400
@@ -590,6 +599,38 @@ def me():
     return jsonify(user=profile)
 
 
+@app.route("/api/student/test-scores", methods=["GET", "POST"])
+@app.delete("/api/student/test-scores/<score_id>")
+@require_auth
+def test_scores(score_id=None):
+    with _users_lock:
+        users, key, record = _student_record(current_username())
+        if not record:
+            return jsonify(error="Account not found."), 404
+        scores = record.get("test_scores", [])
+        if request.method in ("GET", "HEAD"):
+            return jsonify(scores=scores, subjects=record["student"].get("subjects") or [])
+        if request.method == "POST":
+            if len(scores) >= 500:
+                return jsonify(error="Delete an old result before adding another."), 409
+            try:
+                score = clean_score(request.get_json(silent=True))
+            except ValueError as error:
+                return jsonify(error=str(error)), 400
+            scores = [dict(score, id=uuid.uuid4().hex), *scores]
+        else:
+            remaining = [score for score in scores if score["id"] != score_id]
+            if len(remaining) == len(scores):
+                return jsonify(error="Test result not found."), 404
+            scores = remaining
+        updated_users = {**users, key: {**record, "test_scores": scores}}
+        try:
+            save_users(updated_users)
+        except (RuntimeError, OSError):
+            return jsonify(error="Could not save your test results. Please try again."), 503
+        return jsonify(scores=scores), 201 if request.method == "POST" else 200
+
+
 @app.get("/api/student")
 @require_auth
 def student_data():
@@ -627,7 +668,7 @@ def update_student():
                 name = str(item.get("name", "")).strip()
                 if name:
                     try: progress = max(0, min(100, int(float(item.get("progress", 0)))))
-                    except (TypeError, ValueError): progress = 0
+                    except (TypeError, ValueError, OverflowError): progress = 0
                     courses.append({"name": name[:120], "course": str(item.get("course", "")).strip()[:120], "exam_board": str(item.get("exam_board", item.get("examBoard", ""))).strip()[:80], "specification": _safe_url(item.get("specification", item.get("spec_link", ""))), "progress": progress})
         current["subjects"] = courses
     _sanitize_student(current, record.get("username", username))
@@ -651,7 +692,7 @@ def _clean_course(data):
         return None, "Specification link must start with http:// or https://."
     try:
         progress = max(0, min(100, int(float(data.get("progress", 0)))))
-    except (TypeError, ValueError):
+    except (TypeError, ValueError, OverflowError):
         return None, "Course progress must be between 0 and 100."
     return {"id": uuid.uuid4().hex, "name": name, "course": course, "exam_board": exam_board, "specification": specification, "progress": progress}, None
 
@@ -663,7 +704,10 @@ def add_course():
     _, _, record = _student_record(username)
     if not record:
         return jsonify(error="Account not found."), 404
-    course, error = _clean_course(request.get_json(silent=True) or {})
+    data = request.get_json(silent=True)
+    if not isinstance(data, dict):
+        return jsonify(error="Malformed request body."), 400
+    course, error = _clean_course(data)
     if error:
         return jsonify(error=error), 400
     courses = record["student"].setdefault("subjects", [])
@@ -698,7 +742,11 @@ def flashcard_sets():
 @app.post("/api/student/flashcard-sets")
 @require_auth
 def create_flashcard_set():
-    data = request.get_json(silent=True) or {}
+    data = request.get_json(silent=True)
+    if data is None:
+        data = {}
+    if not isinstance(data, dict):
+        return jsonify(error="Malformed request body."), 400
     name = str(data.get("name") or "").strip()[:80]
     if not name: return jsonify(error="Set name is required."), 400
     _, _, record = _student_record(current_username())
@@ -717,7 +765,11 @@ def create_flashcard_set():
 @app.patch("/api/student/flashcard-sets/<set_id>")
 @require_auth
 def patch_flashcard_set(set_id):
-    data = request.get_json(silent=True) or {}
+    data = request.get_json(silent=True)
+    if data is None:
+        data = {}
+    if not isinstance(data, dict):
+        return jsonify(error="Malformed request body."), 400
     _, _, record = _student_record(current_username())
     if not record: return jsonify(error="Account not found."), 404
     sets = record["student"].setdefault("flashcard_sets", [])
@@ -759,7 +811,11 @@ def delete_flashcard_set(set_id):
 @app.post("/api/student/flashcards/import")
 @require_auth
 def import_flashcards():
-    data = request.get_json(silent=True) or {}
+    data = request.get_json(silent=True)
+    if data is None:
+        data = {}
+    if not isinstance(data, dict):
+        return jsonify(error="Malformed request body."), 400
     raw = str(data.get("text") or "")
     deck = str(data.get("deck") or "General").strip()[:80] or "General"
     subject = str(data.get("subject") or "").strip()[:80]
@@ -809,7 +865,11 @@ def import_flashcards():
 @app.patch("/api/student/flashcards/<card_id>")
 @require_auth
 def patch_flashcard(card_id):
-    data=request.get_json(silent=True) or {}
+    data = request.get_json(silent=True)
+    if data is None:
+        data = {}
+    if not isinstance(data, dict):
+        return jsonify(error="Malformed request body."), 400
     _,_,record=_student_record(current_username()); cards=record["student"].setdefault("flashcards", [])
     card=next((c for c in cards if c.get("id")==card_id),None)
     if not card: return jsonify(error="Flashcard not found."),404
@@ -840,7 +900,11 @@ def delete_flashcard(card_id):
 @app.post("/api/student/learn/answer")
 @require_auth
 def learn_answer():
-    data = request.get_json(silent=True) or {}
+    data = request.get_json(silent=True)
+    if data is None:
+        data = {}
+    if not isinstance(data, dict):
+        return jsonify(error="Malformed request body."), 400
     card_id = str(data.get("card_id") or "").strip()
     rating = data.get("rating")
     if rating is not None and rating not in ("again", "hard", "good", "easy"):
@@ -940,7 +1004,11 @@ def add_task():
     username = current_username()
     _, _, record = _student_record(username)
     if not record: return jsonify(error="Account not found."), 404
-    data = request.get_json(silent=True) or {}
+    data = request.get_json(silent=True)
+    if data is None:
+        data = {}
+    if not isinstance(data, dict):
+        return jsonify(error="Malformed request body."), 400
     title = str(data.get("title", "")).strip()
     if not title: return jsonify(error="Task title is required."), 400
     task = {
@@ -963,7 +1031,11 @@ def patch_task(task_id):
     username = current_username()
     _, _, record = _student_record(username)
     if not record: return jsonify(error="Account not found."), 404
-    data = request.get_json(silent=True) or {}
+    data = request.get_json(silent=True)
+    if data is None:
+        data = {}
+    if not isinstance(data, dict):
+        return jsonify(error="Malformed request body."), 400
     tasks = record["student"].setdefault("tasks", [])
     task = next((t for t in tasks if t.get("id") == task_id), None)
     if not task: return jsonify(error="Task not found."), 404

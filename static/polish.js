@@ -11,6 +11,7 @@
 {title:'Revision notes',detail:'Read lessons and edit your notebook',icon:'▧',group:'Navigate',run:()=>Hub.go('notes')},
 {title:'Exam practice',detail:'Target tests, timed mocks and marking',icon:'✎',group:'Navigate',run:()=>Hub.go('exam')},
 {title:'Study planner',detail:'Exam dates and a weekly revision plan',icon:'◷',group:'Navigate',run:()=>Hub.go('planner')},
+{title:'Stats',detail:'Test scores and topics to revise',icon:'↗',group:'Navigate',run:()=>Hub.go('stats')},
 {title:'Progress',detail:'Topic scores and study time',icon:'↗',group:'Navigate',run:()=>Hub.go('insights')},
     { title: 'Overview', detail: 'Your dashboard and today at a glance', icon: '⌂', group: 'Navigate', run: () => Hub.go('home') },
     { title: 'Timetable', detail: 'See your lessons and schedule', icon: '▤', group: 'Navigate', run: () => Hub.go('timetable') },
