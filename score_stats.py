@@ -37,12 +37,35 @@ def clean_score(data):
             raise ValueError("Enter each topic once per test.")
         seen.add(name.casefold())
         breakdown.append({"name": name, **marks(row)})
+    questions = data.get("questions", [])
+    if not isinstance(questions, list) or len(questions) > 150:
+        raise ValueError("Enter up to 150 questions per test.")
+    question_marks = []
+    seen.clear()
+    for row in questions:
+        if not isinstance(row, dict):
+            raise ValueError("Enter valid question marks.")
+        number = label(row.get("number"), "a question number")
+        if number.casefold() in seen:
+            raise ValueError("Use a different number for each question or question part.")
+        seen.add(number.casefold())
+        question_marks.append({"number": number,
+                               "subtopic": label(row.get("subtopic"), "a subtopic"),
+                               **marks(row)})
+    if breakdown and question_marks:
+        raise ValueError("Enter either topic totals or individual question marks for a test.")
+    grade = data.get("grade", "")
+    if not isinstance(grade, str) or len(grade.strip()) > 20:
+        raise ValueError("Enter a grade of up to 20 characters.")
     score = marks(data)
+    rows = question_marks or breakdown
+    label_plural = "Question" if question_marks else "Topic"
     for key in ("earned", "total"):
-        if sum(row[key] for row in breakdown) > score[key] + 1e-8:
-            raise ValueError("Topic marks cannot add up to more than the test marks.")
-    if sum(row["total"] - row["earned"] for row in breakdown) > score["total"] - score["earned"] + 1e-8:
-        raise ValueError("Marks lost across topics cannot exceed the marks lost on the test.")
+        if sum(row[key] for row in rows) > score[key] + 1e-8:
+            raise ValueError(f"{label_plural} marks cannot add up to more than the test marks.")
+    if sum(row["total"] - row["earned"] for row in rows) > score["total"] - score["earned"] + 1e-8:
+        raise ValueError(f"{label_plural} marks lost cannot exceed the marks lost on the test.")
     return {"subject": label(data.get("subject"), "a subject"),
             "title": label(data.get("title"), "a test name"),
-            "date": when, "topics": breakdown, **score}
+            "date": when, "grade": grade.strip(), "topics": breakdown,
+            "questions": question_marks, **score}

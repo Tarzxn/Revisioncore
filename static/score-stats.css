@@ -1,0 +1,99 @@
+#view-stats .panel {
+  border-radius: 14px;
+  box-shadow: none;
+}
+
+#scoreForm > p {
+  margin: 1.25rem 0 .65rem;
+}
+
+.score-switch {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: .5rem;
+  padding: .3rem;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+}
+
+.score-switch [aria-pressed="true"] {
+  color: #fff;
+  background: #a84116;
+}
+
+.score-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .55rem;
+}
+
+#scoreStatus:empty {
+  display: none;
+}
+
+.score-switch + #scoreStatus + #scoreEntry,
+#scoreResults {
+  margin-top: 1rem;
+}
+
+#scoreTopics fieldset {
+  margin: 1rem 0;
+  border: 1px solid var(--line, #aaa);
+  border-radius: .65rem;
+}
+
+#scoreTopics fieldset button {
+  align-self: end;
+  justify-self: start;
+}
+
+.score-chart {
+  margin: 1.25rem 0;
+}
+
+.score-chart figcaption {
+  font-weight: 700;
+  margin-bottom: .5rem;
+}
+
+.score-chart-scroll {
+  overflow-x: auto;
+}
+
+.score-chart-bars {
+  display: flex;
+  gap: .5rem;
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.score-chart-test {
+  flex: 1 0 8rem;
+  min-width: 0;
+  max-width: 13rem;
+  overflow-wrap: anywhere;
+  font-size: .82rem;
+}
+
+.score-chart-track {
+  height: 8rem;
+  display: flex;
+  align-items: end;
+  background: rgba(128, 128, 128, .12);
+  border-bottom: 1px solid currentColor;
+  margin-bottom: .4rem;
+}
+
+.score-chart-bar {
+  width: 100%;
+  background: #b64718;
+  border-radius: .25rem .25rem 0 0;
+}
+
+#scoreHistory details {
+  margin: .4rem 0 .75rem;
+  overflow-wrap: anywhere;
+}

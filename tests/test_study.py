@@ -203,5 +203,28 @@ class AccountIntegrationTests(unittest.TestCase):
         for path in ('/api/login', '/api/signup'):
             self.assertEqual(client.post(path, json=['invalid']).status_code, 400)
 
+    def test_grade_and_repeated_subtopics_are_saved_by_question(self):
+        client = self.server.app.test_client()
+        client.post('/api/signup', json={'username': 'score_questions', 'password': 'strong-test-password'})
+        path = '/api/student/test-scores'
+        questions = [{'number': '1a', 'subtopic': 'Quadratics', 'earned': 1, 'total': 4},
+                     {'number': '1b', 'subtopic': 'Quadratics', 'earned': 3, 'total': 4}]
+        test = {'subject': 'Maths', 'title': 'Mock', 'date': '2026-11-30',
+                'grade': ' 7 ', 'earned': 4, 'total': 8, 'questions': questions}
+        for invalid in (
+            {'grade': 7},
+            {'total': 7},
+            {'earned': 5},
+            {'questions': [questions[0], {**questions[1], 'number': '1A'}]},
+            {'questions': [{**questions[0], 'subtopic': ''}]},
+            {'topics': [{'name': 'Algebra', 'earned': 1, 'total': 4}]},
+        ):
+            self.assertEqual(client.post(path, json={**test, **invalid}).status_code, 400)
+        response = client.post(path, json=test)
+        self.assertEqual(response.status_code, 201)
+        result = client.get(path).json['scores'][0]
+        self.assertEqual(result['grade'], '7')
+        self.assertEqual(result['questions'], questions)
+
 
 if __name__=='__main__':unittest.main()

@@ -1,0 +1,56 @@
+:root {
+  --canvas: #f7eddc;
+  --surface: #fffcf5;
+  --surface-2: #fcf4e8;
+  --ink: #342419;
+  --muted: #6e5342;
+  --line: #e8d6c2;
+  --blue: #a84116;
+  --blue-soft: #f8e2cc;
+  --shadow: 0 8px 24px #57351c0b;
+}
+
+body:not(.dark),
+body:not(.dark) #loginScreen {
+  background: var(--canvas);
+  color: var(--ink);
+}
+
+body:not(.dark) #app,
+body:not(.dark) .sidebar,
+body:not(.dark) .login-card {
+  background: var(--surface);
+  border-color: var(--line);
+}
+
+body:not(.dark) .aurora {
+  display: none;
+}
+
+.brand-mark {
+  background: #a84116;
+  box-shadow: none;
+}
+
+body:not(.dark) .sidebar .nav-item.active,
+body:not(.dark) .topic-button.selected {
+  background: var(--blue-soft);
+  color: var(--blue);
+}
+
+.primary-button {
+  box-shadow: none;
+}
+
+body:not(.dark) .primary-button:hover {
+  background: #86320f;
+}
+
+.dark {
+  --blue: #e08654;
+  --blue-soft: #4b3225;
+}
+
+.dark .primary-button {
+  color: #24150e;
+}
