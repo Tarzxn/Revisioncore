@@ -11,6 +11,16 @@ const Hub = (() => {
   const toast = msg => { const el=$('#toast'); el.textContent=msg; el.classList.add('show'); clearTimeout(window._toast); window._toast=setTimeout(()=>el.classList.remove('show'),2400); };
   const formatDate = d => { if(!d) return 'No date'; const x=new Date(d+'T12:00:00'); if(isNaN(x)) return d; const diff=Math.round((new Date(d+'T00:00:00')-new Date(todayISO+'T00:00:00'))/864e5); return diff===0?'Today':diff===1?'Tomorrow':diff===-1?'Yesterday':x.toLocaleDateString('en-GB',{day:'numeric',month:'short'}); };
   let today, dayName, todayISO;
+  const welcomeMessages = [
+    'A good question can be worth a whole page of notes.',
+    'Did you know? A triangle is the only polygon with no diagonals.',
+    'Try explaining one idea from memory before opening your notes.',
+    'Did you know? Light takes about eight minutes to reach Earth from the Sun.',
+    'The idea you nearly remember is a good place to start.',
+    'Did you know? A square has four lines of symmetry.',
+    'Pick one thing you want to understand better today.',
+    'Did you know? Sound travels faster in water than in air.'
+  ];
   const refreshToday=()=>{today=new Date();dayName=today.toLocaleDateString('en-GB',{weekday:'long'});todayISO=[today.getFullYear(),String(today.getMonth()+1).padStart(2,'0'),String(today.getDate()).padStart(2,'0')].join('-');};
   refreshToday();
 
@@ -20,7 +30,8 @@ const Hub = (() => {
     const p=data.profile||{}; const name=p.display_name||p.username||'Student';
     $('#sidebarName').textContent=name; $('#sidebarUsername').textContent='@'+(p.username||'student'); $('#avatarInitial').textContent=name.charAt(0).toUpperCase();
     $('#welcomeTitle').textContent=`Good ${new Date().getHours()<12?'morning':new Date().getHours()<18?'afternoon':'evening'}, ${name.split(' ')[0]}.`;
-    $('#welcomeSub').textContent=p.year_group ? `${p.year_group}${p.school?' · '+p.school:''} · ${dayName}` : `It’s ${dayName}. Add your year group in Settings to personalise this message.`;
+    const dayIndex = Date.UTC(today.getFullYear(), today.getMonth(), today.getDate()) / 86400000;
+    $('#welcomeSub').textContent = welcomeMessages[dayIndex % welcomeMessages.length];
     $('#pageTitle').textContent=`${dayName}`; $('#todayLabel').textContent=today.toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'}); const dashboardDate=$('#dashboardDate'); if(dashboardDate)dashboardDate.textContent=today.toLocaleDateString('en-GB',{day:'numeric'});
     renderCourseEditor(); renderQuickLinkEditor();
   }
