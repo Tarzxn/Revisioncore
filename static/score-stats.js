@@ -3,6 +3,7 @@
   const find = selector => view.querySelector(selector);
   const form = find('#scoreForm');
   const topics = find('#scoreTopics');
+  const questionDetails = find('#scoreQuestionDetails');
   const status = find('#scoreStatus');
   const endpoint = '/api/student/test-scores';
   const percent = (earned, total) => 100 * earned / total;
@@ -29,8 +30,7 @@
     return data;
   }
 
-  function list(selector, items, empty, remove) {
-    const section = find(selector);
+  function list(section, items, empty, remove) {
     section.replaceChildren();
     if (!items.length) {
       section.textContent = empty;
@@ -69,88 +69,141 @@
     }
   }
 
-  function renderCharts(subjects) {
-    const charts = find('#scoreCharts');
-    charts.replaceChildren();
-    for (const {name, tests} of subjects) {
+  function renderTimeline(subjects) {
+    const container = find('#gradeTimeline');
+    container.replaceChildren();
+    const scales = [
+      ['Number grades', ['U', '1', '2', '3', '4', '5', '6', '7', '8', '9']],
+      ['Letter grades', ['U', 'G', 'F', 'E', 'D', 'C', 'B', 'A', 'A*']]
+    ];
+    const palette = ['#ae451d', '#00766d', '#335eb5', '#803ca4', '#896500', '#a52859'];
+    const svgElement = (name, attributes, label) => {
+      const element = document.createElementNS('http://www.w3.org/2000/svg', name);
+      for (const [key, value] of Object.entries(attributes)) element.setAttribute(key, value);
+      if (label) element.textContent = label;
+      return element;
+    };
+    const gradeOf = test => (test.grade || '').trim().toUpperCase();
+    const graded = subjects.flatMap(subject => subject.tests.filter(test => gradeOf(test)));
+    const numeric = graded.some(test => /^[1-9]$/.test(gradeOf(test)));
+    const letter = graded.some(test => /^[A-G]\*?$/.test(gradeOf(test)));
+    for (const [index, [title, grades]] of scales.entries()) {
+      const series = subjects.map((subject, colorIndex) => ({
+        ...subject,
+        color: palette[colorIndex] || `hsl(${Math.round(colorIndex * 137.508) % 360} 68% 37%)`,
+        tests: [...subject.tests].reverse().filter(test => {
+          const grade = gradeOf(test);
+          if (grade === 'U') {
+            const ownGrade = subject.tests.find(item => /^[1-9]$|^[A-G]\*?$/.test(gradeOf(item)));
+            return index === (ownGrade ? Number(!/^[1-9]$/.test(gradeOf(ownGrade))) : Number(letter && !numeric));
+          }
+          return grades.includes(grade);
+        })
+      })).filter(subject => subject.tests.length);
+      if (!series.length) continue;
+      const dates = series.flatMap(subject => subject.tests.map(test => Date.parse(test.date)));
+      const first = Math.min(...dates), last = Math.max(...dates);
       const figure = document.createElement('figure');
-      figure.className = 'score-chart';
+      figure.className = 'grade-figure';
       const caption = document.createElement('figcaption');
-      caption.textContent = `${name} · Test scores (0–100%)`;
-      const scroll = document.createElement('div');
-      scroll.className = 'score-chart-scroll';
-      scroll.tabIndex = 0;
-      scroll.setAttribute('aria-label', `${name} test score graph`);
-      const bars = document.createElement('ol');
-      bars.className = 'score-chart-bars';
-      for (const test of [...tests].reverse()) {
-        const value = percent(test.earned, test.total);
-        const item = document.createElement('li');
-        item.className = 'score-chart-test';
-        const track = document.createElement('div');
-        track.className = 'score-chart-track';
-        track.setAttribute('aria-hidden', 'true');
-        const bar = document.createElement('div');
-        bar.className = 'score-chart-bar';
-        bar.style.height = `${value}%`;
-        track.append(bar);
-        const title = document.createElement('strong');
-        title.textContent = test.title;
-        const detail = document.createElement('div');
-        detail.textContent = `${test.date} · ${display(value)}${test.grade ? ' · Grade ' + test.grade : ''}`;
-        item.append(track, title, detail);
-        bars.append(item);
+      caption.textContent = title;
+      const legend = document.createElement('ul');
+      legend.className = 'grade-legend';
+      const graph = svgElement('svg', {viewBox: '0 0 640 290', role: 'img', 'aria-label': title + ' by test date'});
+      const y = i => 246 - i * 24;
+      for (const [i, grade] of grades.entries()) {
+        graph.append(svgElement('line', {x1: 48, x2: 612, y1: y(i), y2: y(i), class: 'grade-grid'}),
+          svgElement('text', {x: 40, y: y(i) + 4, 'text-anchor': 'end'}, grade));
       }
-      scroll.append(bars);
-      figure.append(caption, scroll);
-      charts.append(figure);
+      const dateLabel = date => new Date(date).toISOString().slice(0, 10);
+      graph.append(svgElement('text', {x: first === last ? 330 : 52, y: 273,
+        'text-anchor': first === last ? 'middle' : 'start'}, dateLabel(first)));
+      if (first !== last) graph.append(svgElement('text', {x: 608, y: 273, 'text-anchor': 'end'}, dateLabel(last)));
+      for (const {name, tests, color} of series) {
+        const key = document.createElement('li');
+        key.style.setProperty('--series-color', color);
+        key.textContent = name;
+        legend.append(key);
+        const points = tests.map(test => ({
+          test, x: first === last ? 330 : 56 + 548 * (Date.parse(test.date) - first) / (last - first),
+          y: y(grades.indexOf(gradeOf(test)))
+        }));
+        graph.append(svgElement('polyline', {points: points.map(p => `${p.x},${p.y}`).join(' '),
+          fill: 'none', stroke: color, 'stroke-width': 3}));
+        for (const point of points) {
+          const dot = svgElement('circle', {cx: point.x, cy: point.y, r: 5, fill: color});
+          dot.append(svgElement('title', {}, `${name} · ${point.test.title} · ${point.test.date} · Grade ${point.test.grade}`));
+          graph.append(dot);
+        }
+      }
+      figure.append(caption, graph, legend);
+      container.append(figure);
+    }
+    if (!container.children.length) {
+      container.textContent = 'Add a grade such as 7 or B to see it here.';
+    } else if (graded.some(test => !scales.some(([, grades]) => grades.includes(gradeOf(test))))) {
+      const note = document.createElement('p');
+      note.textContent = 'Other grade formats appear in test history.';
+      container.append(note);
     }
   }
 
   function render(scores) {
+    const container = find('#scoreSubjectsDetail');
+    const opened = new Set([...container.querySelectorAll('details[open][data-subject]')]
+      .map(details => details.dataset.subject));
+    container.replaceChildren();
     const subjects = new Map();
-    const breakdown = new Map();
     const history = [...scores].sort((a, b) => b.date.localeCompare(a.date));
     for (const score of history) {
       const key = group(score.subject);
-      const subject = subjects.get(key) || {name: score.subject, tests: []};
+      const subject = subjects.get(key) || {name: score.subject, tests: [], topics: new Map()};
       subject.tests.push(score);
       subjects.set(key, subject);
       const questions = score.questions || [];
       for (const topic of questions.length ? questions : (score.topics || [])) {
         const name = topic.subtopic || topic.name;
-        const topicKey = JSON.stringify([key, group(name)]);
-        const row = breakdown.get(topicKey) || {
-          name: `${subject.name} · ${name}`, earned: 0, total: 0, questions: 0, legacy: 0
-        };
+        const topicKey = group(name);
+        const row = subject.topics.get(topicKey) || {name, earned: 0, total: 0, questions: 0, legacy: 0};
         row.earned += topic.earned;
         row.total += topic.total;
         if (questions.length) row.questions++;
         else row.legacy++;
-        breakdown.set(topicKey, row);
+        subject.topics.set(topicKey, row);
       }
     }
-    list('#scoreSummary', [...subjects.values()].map(({name, tests}) => {
-      const average = tests.reduce((sum, result) => sum + percent(result.earned, result.total), 0) / tests.length;
-      const latest = percent(tests[0].earned, tests[0].total);
-      const difference = tests.length > 1 ? Math.round((latest - percent(tests[1].earned, tests[1].total)) * 10) / 10 : null;
-      const change = difference === null ? '' : ` · ${difference > 0 ? '+' : ''}${difference} percentage points vs previous`;
-      return [name, `${display(average)} average · ${display(latest)} latest · ${tests.length} test(s)${change}`];
-    }), 'Add your first test to see subject performance.');
-    renderCharts(subjects.values());
-    const weak = [...breakdown.values()].filter(row => marks(row.total - row.earned) > 0)
-      .sort((a, b) => percent(a.earned, a.total) - percent(b.earned, b.total) ||
+    const ordered = [...subjects.values()].sort((a, b) => a.name.localeCompare(b.name));
+    renderTimeline(ordered);
+    if (!ordered.length) container.textContent = 'Your subjects will appear here after you save a test.';
+    for (const {name, tests, topics} of ordered) {
+      const details = document.createElement('details');
+      details.dataset.subject = group(name);
+      details.className = 'score-subject';
+      details.open = opened.has(group(name));
+      const summary = document.createElement('summary');
+      const average = tests.reduce((sum, test) => sum + percent(test.earned, test.total), 0) / tests.length;
+      summary.textContent = `${name} · ${display(average)} average`;
+      const topicHeading = document.createElement('h4');
+      topicHeading.textContent = 'Topic scores';
+      const topicList = document.createElement('div');
+      const ranked = [...topics.values()].sort((a, b) =>
+        percent(a.earned, a.total) - percent(b.earned, b.total) ||
         (b.total - b.earned) - (a.total - a.earned));
-    list('#scoreAnalysis', weak.map(row => [
-      row.name, `${display(percent(row.earned, row.total))} · ${marks(row.total - row.earned)} of ${marks(row.total)} marks lost` +
-        (row.questions ? ` · ${row.questions} question(s)` : '') +
-        (row.legacy ? ` · ${row.legacy} topic total(s)` : '')
-    ]), breakdown.size ? 'Full marks on the subtopics recorded so far.' : 'Record question marks to see revision priorities.');
-    list('#scoreHistory', history.map(score => [
-      `${score.subject} · ${score.title}`,
-      `${score.date} · ${score.earned}/${score.total} · ${display(percent(score.earned, score.total))}${score.grade ? ' · Grade ' + score.grade : ''}`,
-      score.id, score.questions
-    ]), 'No tests recorded yet.', removeScore);
+      list(topicList, ranked.map(row => [
+        row.name, `${display(percent(row.earned, row.total))} · ${marks(row.earned)}/${marks(row.total)} · ${marks(row.total - row.earned)} marks lost` +
+          (row.questions ? ` · ${row.questions} question(s)` : '') +
+          (row.legacy ? ` · ${row.legacy} topic total(s)` : '')
+      ]), 'Add question marks to see topic scores.');
+      const historyHeading = document.createElement('h4');
+      historyHeading.textContent = 'Test history';
+      const testList = document.createElement('div');
+      testList.className = 'score-history';
+      list(testList, tests.map(test => [test.title,
+        `${test.date} · ${test.earned}/${test.total} · ${display(percent(test.earned, test.total))}${test.grade ? ' · Grade ' + test.grade : ''}`,
+        test.id, test.questions]), '', removeScore);
+      details.append(summary, topicHeading, topicList, historyHeading, testList);
+      container.append(details);
+    }
   }
 
   async function removeScore(id, label, button) {
@@ -189,6 +242,7 @@
 
   const addTopic = find('#addScoreTopic');
   const sumQuestions = find('#sumScoreQuestions');
+  questionDetails.addEventListener('invalid', () => { questionDetails.open = true; }, true);
   function questionRows() {
     return [...topics.children].map(row => ({
       number: row.querySelector('[name="number"]').value,
@@ -248,6 +302,7 @@
       form.reset();
       setDate();
       topics.replaceChildren();
+      questionDetails.open = false;
       sumQuestions.hidden = true;
       nextQuestion = 0;
       addTopic.disabled = false;
@@ -275,11 +330,12 @@
     form.reset();
     setDate();
     topics.replaceChildren();
+    questionDetails.open = false;
     sumQuestions.hidden = true;
     nextQuestion = 0;
     addTopic.disabled = false;
     status.textContent = '';
     showSection(false);
-    for (const id of ['scoreSummary', 'scoreCharts', 'scoreAnalysis', 'scoreHistory', 'scoreSubjects']) find('#' + id).replaceChildren();
+    for (const id of ['gradeTimeline', 'scoreSubjectsDetail', 'scoreSubjects']) find('#' + id).replaceChildren();
   });
 })();

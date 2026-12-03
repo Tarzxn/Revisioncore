@@ -3,18 +3,30 @@
   box-shadow: none;
 }
 
-#scoreForm > p {
-  margin: 1.25rem 0 .65rem;
+#scoreEntry {
+  max-width: 46rem;
+}
+
+#scoreQuestionDetails {
+  margin: 1rem 0;
+  border-block: 1px solid var(--line);
+  padding: .8rem 0;
+}
+
+#scoreQuestionDetails summary {
+  cursor: pointer;
+  font-weight: 650;
+}
+
+#scoreQuestionDetails p {
+  margin: .65rem 0;
+  color: var(--muted);
 }
 
 .score-switch {
   display: inline-flex;
   flex-wrap: wrap;
-  gap: .5rem;
-  padding: .3rem;
-  border-radius: 12px;
-  border: 1px solid var(--line);
-  background: var(--surface);
+  gap: .4rem;
 }
 
 .score-switch [aria-pressed="true"] {
@@ -33,7 +45,7 @@
   display: none;
 }
 
-.score-switch + #scoreStatus + #scoreEntry,
+#scoreEntry,
 #scoreResults {
   margin-top: 1rem;
 }
@@ -49,51 +61,61 @@
   justify-self: start;
 }
 
-.score-chart {
-  margin: 1.25rem 0;
+.grade-figure {
+  margin: 1rem 0;
 }
 
-.score-chart figcaption {
-  font-weight: 700;
-  margin-bottom: .5rem;
+.grade-figure svg {
+  width: 100%;
+  display: block;
+  max-width: 760px;
+  fill: var(--ink);
+  font-size: 16px;
 }
 
-.score-chart-scroll {
-  overflow-x: auto;
+.grade-grid {
+  stroke: var(--line);
 }
 
-.score-chart-bars {
+.grade-legend {
   display: flex;
-  gap: .5rem;
+  flex-wrap: wrap;
+  gap: .5rem 1.25rem;
   list-style: none;
   padding: 0;
   margin: 0;
 }
 
-.score-chart-test {
-  flex: 1 0 8rem;
-  min-width: 0;
-  max-width: 13rem;
+.grade-legend li::before {
+  display: inline-block;
+  width: .7em;
+  height: .7em;
+  margin-right: .4em;
+  border-radius: 50%;
+  background: var(--series-color);
+  content: "";
+}
+
+.score-subject {
+  border-bottom: 1px solid var(--line);
+  padding: .85rem 0;
+}
+
+.score-subject summary {
+  cursor: pointer;
+  font-weight: 650;
+}
+
+.score-subject h4 {
+  margin: 1rem 0 .4rem;
+}
+
+.score-subject .session-row {
+  flex-wrap: wrap;
   overflow-wrap: anywhere;
-  font-size: .82rem;
 }
 
-.score-chart-track {
-  height: 8rem;
-  display: flex;
-  align-items: end;
-  background: rgba(128, 128, 128, .12);
-  border-bottom: 1px solid currentColor;
-  margin-bottom: .4rem;
-}
-
-.score-chart-bar {
-  width: 100%;
-  background: #b64718;
-  border-radius: .25rem .25rem 0 0;
-}
-
-#scoreHistory details {
+.score-history details {
   margin: .4rem 0 .75rem;
   overflow-wrap: anywhere;
 }

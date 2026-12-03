@@ -52,16 +52,23 @@
       <button class="primary-side" id="newChat"><span>＋</span> Ask AI tutor</button>
       <nav class="nav" aria-label="Student hub">
         <button class="nav-item active" data-view="home"><span>⌂</span> Overview</button>
+        <span class="nav-label" aria-hidden="true">Study</span>
+        <button class="nav-item" data-view="notes"><span>▧</span> Revision notes</button>
+        <button class="nav-item" data-view="exam"><span>✎</span> Exam practice</button>
+        <button class="nav-item" data-view="past-papers"><span>▧</span> Past papers</button>
+        <button class="nav-item" data-view="flashcards"><span>▣</span> Flashcards</button>
+        <button class="nav-item" data-view="stats"><span>↗</span> Stats</button>
+        <span class="nav-label" aria-hidden="true">More tools</span>
+        <button class="nav-item" data-view="revision"><span>◈</span> Subjects</button>
+        <button class="nav-item" data-view="insights"><span>↗</span> Study progress</button>
+        <button class="nav-item" data-view="planner"><span>◷</span> Study planner</button>
         <button class="nav-item" data-view="timetable"><span>▤</span> Timetable</button>
         <button class="nav-item" data-view="tasks"><span>✓</span> Tasks & deadlines <b id="taskBadge">0</b></button>
-        <button class="nav-item" data-view="revision"><span>◈</span> Revision</button>
-        <button class="nav-item" data-view="stats"><span>↗</span> Stats</button>
-        <button class="nav-item" data-view="flashcards"><span>▣</span> Flashcards</button>
-                <button class="nav-item" data-view="notes" title="Revision notes"><span>▧</span> Revision notes</button><button class="nav-item" data-view="exam" title="Exam practice"><span>✎</span> Exam practice</button><button class="nav-item" data-view="past-papers"><span>▧</span> Past papers</button><button class="nav-item" data-view="planner" title="Study planner"><span>◷</span> Study planner</button><button class="nav-item" data-view="insights" title="Progress"><span>↗</span> Progress</button><button class="nav-item" data-view="assistant"><span>✦</span> AI study assistant</button>
+        <button class="nav-item" data-view="assistant"><span>✦</span> AI study assistant</button>
+        <button class="nav-item" data-view="settings"><span>⚙</span> Settings</button>
       </nav>
     </div>
     <div class="sidebar-bottom">
-      <button class="nav-item" data-view="settings"><span>⚙</span> Settings</button>
       <div class="status"><i></i> Account secured <small>Signed in securely</small></div>
       <button id="logoutButton" class="signout">Sign out</button>
     </div>
@@ -75,7 +82,7 @@
 
     <div class="view-shell">
       <section class="view" id="view-stats">
-        <div class="section-title"><div><h1>Stats</h1><p>Record real test results and see which topics to revise first.</p></div></div>
+        <div class="section-title"><h1>Stats</h1></div>
         <nav class="score-switch" aria-label="Stats sections">
           <button type="button" class="small-button" id="showScoreResults" aria-controls="scoreResults" aria-pressed="true">Results</button>
           <button type="button" class="small-button" id="showScoreEntry" aria-controls="scoreEntry" aria-pressed="false">Enter a test</button>
@@ -93,19 +100,21 @@
               <label>Marks available<input name="total" type="number" min="0" max="100000" step="any" required></label>
             </div>
             <datalist id="scoreSubjects"></datalist>
-            <p>Add each question or question part with its subtopic and marks. You can also enter a partial breakdown.</p>
-            <div id="scoreTopics"></div>
-            <div class="score-actions">
-              <button class="primary-button" type="submit">Save test</button>
-              <button type="button" id="addScoreTopic" class="small-button">Add question</button>
-              <button type="button" id="sumScoreQuestions" class="small-button" hidden>Use question totals</button>
-            </div>
+            <details id="scoreQuestionDetails">
+              <summary>Question breakdown (optional)</summary>
+              <p>Add marks by question to see which subtopics need revision.</p>
+              <div id="scoreTopics"></div>
+              <div class="score-actions">
+                <button type="button" id="addScoreTopic" class="small-button">Add question</button>
+                <button type="button" id="sumScoreQuestions" class="small-button" hidden>Use question totals</button>
+              </div>
+            </details>
+            <button class="primary-button" type="submit">Save test</button>
           </form>
         </article>
         <div id="scoreResults">
-          <article class="panel glass"><h3>Subject progress</h3><div id="scoreSummary"></div><div id="scoreCharts"></div></article>
-          <article class="panel glass"><h3>Subtopics to revise</h3><p>Ranked by percentage of marks earned. Marks lost and question counts show how much evidence each ranking has.</p><div id="scoreAnalysis"></div></article>
-          <article class="panel glass"><h3>Test history</h3><div id="scoreHistory"></div></article>
+          <article class="panel glass"><h3>Grades over time</h3><div id="gradeTimeline"></div></article>
+          <article class="panel glass"><h3>Subject breakdown</h3><div id="scoreSubjectsDetail"></div></article>
         </div>
       </section>
       <section class="view active" id="view-home">
