@@ -21,6 +21,15 @@ const Hub = (() => {
     'Pick one thing you want to understand better today.',
     'Did you know? Sound travels faster in water than in air.'
   ];
+  const welcomeMessage = (() => {
+    const key = 'revisioncore-last-welcome';
+    let previous = -1;
+    try { previous = Number(localStorage.getItem(key) ?? -1); } catch {}
+    const choices = welcomeMessages.filter((_, index) => index !== previous);
+    const message = choices[Math.floor(Math.random() * choices.length)];
+    try { localStorage.setItem(key, String(welcomeMessages.indexOf(message))); } catch {}
+    return message;
+  })();
   const refreshToday=()=>{today=new Date();dayName=today.toLocaleDateString('en-GB',{weekday:'long'});todayISO=[today.getFullYear(),String(today.getMonth()+1).padStart(2,'0'),String(today.getDate()).padStart(2,'0')].join('-');};
   refreshToday();
 
@@ -30,8 +39,7 @@ const Hub = (() => {
     const p=data.profile||{}; const name=p.display_name||p.username||'Student';
     $('#sidebarName').textContent=name; $('#sidebarUsername').textContent='@'+(p.username||'student'); $('#avatarInitial').textContent=name.charAt(0).toUpperCase();
     $('#welcomeTitle').textContent=`Good ${new Date().getHours()<12?'morning':new Date().getHours()<18?'afternoon':'evening'}, ${name.split(' ')[0]}.`;
-    const dayIndex = Date.UTC(today.getFullYear(), today.getMonth(), today.getDate()) / 86400000;
-    $('#welcomeSub').textContent = welcomeMessages[dayIndex % welcomeMessages.length];
+    $('#welcomeSub').textContent = welcomeMessage;
     $('#pageTitle').textContent=`${dayName}`; $('#todayLabel').textContent=today.toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'}); const dashboardDate=$('#dashboardDate'); if(dashboardDate)dashboardDate.textContent=today.toLocaleDateString('en-GB',{day:'numeric'});
     renderCourseEditor(); renderQuickLinkEditor();
   }
